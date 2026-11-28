@@ -17,6 +17,7 @@ Namespace My.Managers
         {"GamelistURL", "gamelist.xml"},
         {"AutoUpdateGameList", "true"},
         {"GameTitleLanguage", "English"},
+        {"HideOriginalApps", "true"},
         {"MachiCharalistURL", "machicharalist.xml"},
         {"AutoUpdateMachiCharaList", "true"},
         {"CharaDenlistURL", "charadenlist.xml"},

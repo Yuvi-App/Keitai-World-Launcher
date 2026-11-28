@@ -64,6 +64,8 @@ Partial Public Class MainForm
     Private _settingsPages As List(Of Panel)
     Private _cbxGameTitleLanguage As ComboBox
     Private _applyingGameTitleLanguageSetting As Boolean
+    Private _chkHideOriginalApps As CheckBox
+    Private _applyingHideOriginalAppsSetting As Boolean
     Private _chkEnableKeitaiWiki As CheckBox
     Private _applyingKeitaiWikiSetting As Boolean
     Private _keitaiWikiLookupCts As CancellationTokenSource
@@ -903,8 +905,8 @@ Partial Public Class MainForm
         Dim libraryContent As Panel = Nothing
         Dim libraryCard = CreateSettingsCard(
             "Game list",
-            "Choose how game titles appear.",
-            126,
+            "Choose how game titles and app variants appear.",
+            160,
             "full",
             libraryContent)
         Dim libraryForm = CreateSettingsForm()
@@ -915,9 +917,18 @@ Partial Public Class MainForm
         _cbxGameTitleLanguage.Items.AddRange(New Object() {"English", "Japanese"})
         _cbxGameTitleLanguage.SelectedItem = GameTitleLanguage
         AddSettingsField(libraryForm, 0, "Game title language", _cbxGameTitleLanguage)
+        _chkHideOriginalApps = New CheckBox With {
+            .Name = "HideOriginalApps",
+            .AccessibleName = "Hide Non Working Apps",
+            .AccessibleDescription = "Hide variants whose where they do not work",
+            .Text = "Hide Non Working Apps",
+            .Checked = HideOriginalApps
+        }
+        AddSettingsCheck(libraryForm, 1, _chkHideOriginalApps)
         libraryContent.Controls.Add(libraryForm)
         flow.Controls.Add(libraryCard)
         AddHandler _cbxGameTitleLanguage.SelectedIndexChanged, AddressOf GameTitleLanguage_SelectedIndexChanged
+        AddHandler _chkHideOriginalApps.CheckedChanged, AddressOf HideOriginalApps_CheckedChanged
 
         Dim wikiContent As Panel = Nothing
         Dim wikiCard = CreateSettingsCard(
@@ -993,6 +1004,26 @@ Partial Public Class MainForm
         Finally
             ListViewGames.EndUpdate()
         End Try
+    End Sub
+
+    Private Sub ApplyHideOriginalAppsSettingFromConfig()
+        If _chkHideOriginalApps Is Nothing Then Return
+        _applyingHideOriginalAppsSetting = True
+        Try
+            _chkHideOriginalApps.Checked = HideOriginalApps
+        Finally
+            _applyingHideOriginalAppsSetting = False
+        End Try
+    End Sub
+
+    Private Async Sub HideOriginalApps_CheckedChanged(sender As Object, e As EventArgs)
+        If _applyingHideOriginalAppsSetting OrElse _chkHideOriginalApps Is Nothing Then Return
+        HideOriginalApps = _chkHideOriginalApps.Checked
+        configManager.UpdateSetting("HideOriginalApps", HideOriginalApps.ToString().ToLowerInvariant())
+
+        If ListViewGames.SelectedItems.Count <> 1 Then Return
+        Dim selectedGame = TryCast(ListViewGames.SelectedItems(0).Tag, Game)
+        Await PrepareSelectedGameAsync(selectedGame)
     End Sub
 
     Public Sub ApplyKeitaiWikiSettingFromConfig()

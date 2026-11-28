@@ -17,6 +17,7 @@ Namespace My.Managers
                 MainForm.gameListUrl = cfg("GamelistURL")
                 MainForm.autoUpdateGameList = Boolean.Parse(cfg("AutoUpdateGameList"))
                 MainForm.GameTitleLanguage = If(String.Equals(cfg("GameTitleLanguage")?.Trim(), "Japanese", StringComparison.OrdinalIgnoreCase), "Japanese", "English")
+                MainForm.HideOriginalApps = Boolean.Parse(cfg("HideOriginalApps"))
                 MainForm.machicharaListUrl = cfg("MachiCharalistURL")
                 MainForm.autoUpdatemachicharaList = Boolean.Parse(cfg("AutoUpdateMachiCharaList"))
                 MainForm.charadenListUrl = cfg("CharaDenlistURL")

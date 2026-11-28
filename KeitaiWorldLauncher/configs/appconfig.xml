@@ -9,6 +9,7 @@
   <Setting name="GamelistURL">gamelist.xml</Setting>
   <Setting name="AutoUpdateGameList">true</Setting>
   <Setting name="GameTitleLanguage">English</Setting>
+  <Setting name="HideOriginalApps">true</Setting>
   <Setting name="MachiCharalistURL">machicharalist.xml</Setting>
   <Setting name="AutoUpdateMachiCharaList">true</Setting>
   <Setting name="CharaDenlistURL">charadenlist.xml</Setting>

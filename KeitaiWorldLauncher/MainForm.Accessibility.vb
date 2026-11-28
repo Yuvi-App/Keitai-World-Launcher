@@ -51,7 +51,7 @@ Partial Public Class MainForm
         SetAccessible(txtLVSearch, "Search apps", "Search titles. Press Control+F from the Library to return here.")
         SetAccessible(_btnAppGacha, "Roll App Gacha", "Reveal a random app from the current results, then choose whether to play or download it.")
         SetAccessible(cbxFilterType, "Filter apps", "Choose which apps appear in the list.")
-        SetAccessible(ListViewGames, "Apps", "Use Control or Shift to select multiple apps, Control+A to select all, and Delete to remove the selection. Select exactly one app to play or download with Enter or double-click.")
+        SetAccessible(ListViewGames, "Apps", "Use the up and down arrow keys to choose an app, Control or Shift to select multiple apps, Control+A to select all, and Delete to remove the selection. Select exactly one app to play or download with Enter or double-click.")
         SetAccessible(ListViewGamesVariants, "App variants", "Use the arrow keys to choose a variant. Press Enter to select it.")
         SetAccessible(btnLaunchGame, "Play or download selected app", "Select an app first.")
         SetAccessible(_btnGameActions, "Selected app actions", "Select an app to see its additional actions.")
@@ -237,6 +237,8 @@ Partial Public Class MainForm
     End Sub
 
     Private Sub LibraryCategoryTabs_KeyDown(sender As Object, e As KeyEventArgs)
+        ' TabControl previews keys from its children; let the focused list or input handle them.
+        If Not _libraryCategoryTabs.Focused Then Return
         If e.KeyCode <> Keys.Enter AndAlso e.KeyCode <> Keys.Down Then Return
         FocusCurrentLibrarySearch()
         e.Handled = True

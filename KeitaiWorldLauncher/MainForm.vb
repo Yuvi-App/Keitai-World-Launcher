@@ -76,6 +76,7 @@ Public Class MainForm
     Public gameListUrl As String
     Public autoUpdateGameList As Boolean
     Public GameTitleLanguage As String = "English"
+    Public HideOriginalApps As Boolean = True
     Public machicharaListUrl As String
     Public autoUpdatemachicharaList As Boolean
     Public charadenListUrl As String
@@ -191,6 +192,7 @@ Public Class MainForm
         ' Access and Assign Config settings
         AppLoadManager.LoadConfigValues(config)
         ApplyGameTitleLanguageSettingFromConfig()
+        ApplyHideOriginalAppsSettingFromConfig()
         ApplyKeitaiWikiSettingFromConfig()
         ConfigureMachiCharaLauncherSelection()
 
@@ -975,7 +977,15 @@ Public Class MainForm
                 Return
             End If
 
-            Dim variants As String() = selectedGame.Variants.Split(","c)
+            Dim variants = selectedGame.Variants.Split(","c).
+                Select(Function(variantName) variantName.Trim()).
+                Where(Function(variantName) variantName.Length > 0).ToArray()
+            If HideOriginalApps Then
+                Dim alternatives = variants.Where(
+                    Function(variantName) variantName.IndexOf("Original", StringComparison.OrdinalIgnoreCase) < 0).ToArray()
+                ' Keep Original variants when hiding them would leave nothing to play.
+                If alternatives.Length > 0 Then variants = alternatives
+            End If
             Dim itemToSelect As ListViewItem = Nothing
 
             For Each v As String In variants
