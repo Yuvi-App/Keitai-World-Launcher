@@ -1647,7 +1647,7 @@ Namespace My.Managers
                 Dim arguments As String
 
                 ' Make Full Paths
-                Dim Java32EXE As String = Path.Combine(MainForm.Java1_8BinFolderPath, "java.exe")
+                Dim Java32EXE As String = Path.Combine(MainForm.Java24PlusBinFolderPath, "java.exe")
                 Dim exePath As String = KEMUEXELocation.Trim
                 Dim jadjamPath As String = Path.Combine(baseDir, GameJAM).Trim()
                 Dim jarPath As String = Path.Combine(Path.GetDirectoryName(jadjamPath), Path.GetFileNameWithoutExtension(jadjamPath) & ".jar")
@@ -1917,7 +1917,7 @@ Namespace My.Managers
                 Dim arguments As String
 
                 ' Make Full Paths
-                Dim Java32EXE As String = Path.Combine(MainForm.Java1_8BinFolderPath, "java.exe")
+                Dim Java32EXE As String = Path.Combine(MainForm.Java24PlusBinFolderPath, "java.exe")
                 Dim exePath As String = freej2meEXELocation.Trim
                 Dim jadjamPath As String = ""
                 Dim jarPath As String = ""
