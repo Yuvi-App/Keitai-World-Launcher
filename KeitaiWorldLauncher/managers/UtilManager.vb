@@ -2539,8 +2539,22 @@ Namespace My.Managers
                 Return Encoding.ASCII.GetString(buffer)
             End Using
         End Function
-        Public Shared Function PatchTerminalAndUidInExe(exePath As String, offset As Long, terminalId As String, networkUid As String) As Boolean
+        Public Shared Function PatchTerminalAndUidInExe(exePath As String, offset As Long, terminalId As String, networkUid As String, selectedSdk As String) As Boolean
             Try
+                ' Only the official SDK executables support the binary patch.
+                Dim sdkName = If(selectedSdk, String.Empty).Trim()
+                If Not (sdkName.StartsWith("idkdoja5.1", StringComparison.OrdinalIgnoreCase) OrElse
+                        sdkName.StartsWith("idkstar2.0", StringComparison.OrdinalIgnoreCase)) Then
+                    logger.Logger.LogInfo($"Skipping UID/TID EXE patch for SDK '{sdkName}'.")
+                    Return False
+                End If
+
+                If String.IsNullOrWhiteSpace(exePath) OrElse
+                   Not String.Equals(Path.GetExtension(exePath), ".exe", StringComparison.OrdinalIgnoreCase) Then
+                    logger.Logger.LogWarning($"Skipping UID/TID EXE patch for non-executable target '{exePath}'.")
+                    Return False
+                End If
+
                 If Not File.Exists(exePath) Then Throw New FileNotFoundException("EXE not found.", exePath)
                 terminalId = terminalId.Trim()
                 networkUid = networkUid.Trim()
@@ -2560,6 +2574,10 @@ Namespace My.Managers
                 Dim patchBytes As Byte() = Encoding.GetEncoding(932).GetBytes(patchText) ' 37 bytes
 
                 Using bw As New BinaryWriter(File.Open(exePath, FileMode.Open), Encoding.GetEncoding(932))
+                    If offset < 0 OrElse offset > bw.BaseStream.Length - patchBytes.Length Then
+                        Throw New ArgumentOutOfRangeException(NameOf(offset), "UID/TID patch extends beyond the executable.")
+                    End If
+
                     bw.BaseStream.Position = offset
                     bw.Write(patchBytes)
                     bw.Flush()

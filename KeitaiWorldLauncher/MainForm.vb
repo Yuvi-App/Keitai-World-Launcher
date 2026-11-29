@@ -305,9 +305,6 @@ Public Class MainForm
             LoadCharaDenListFirsTimeASync()
         )
 
-        ' Ensure TID and UID are Patched in EXE
-        UtilManager.PatchTerminalAndUidInExe(DOJAEXE, 2291784, TerminalID, NetworkUID)
-
         ' Setup Homepage
         HomepageManager = New HomepageManager(HomepageURL)
         If Await HomepageManager.EnsureRuntimeAsync(tpHomepage) Then
@@ -2584,7 +2581,7 @@ Public Class MainForm
         NetworkUID = newNetworkUID
         TerminalID = newTerminalID
         FillCurrenttUIDLabel()
-        UtilManager.PatchTerminalAndUidInExe(DOJAEXE, 2291784, TerminalID, NetworkUID)
+        UtilManager.PatchTerminalAndUidInExe(DOJAEXE, 2291784, TerminalID, NetworkUID, cbxDojaSDK.SelectedItem?.ToString())
     End Sub
     Private Sub FillCurrenttUIDLabel()
         txtCurrentUID.Text = $"{NetworkUID}"
