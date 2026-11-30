@@ -1302,6 +1302,8 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
+                SendAppLaunch(Path.GetFileName(GameJAM))
+
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
                     Await LaunchShaderGlass(Path.GetFileNameWithoutExtension(jamPath))
@@ -1399,6 +1401,8 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
+                SendAppLaunch(Path.GetFileName(GameJAM))
+
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
                     Await LaunchShaderGlass(AppName)
@@ -1467,6 +1471,8 @@ Namespace My.Managers
                     MessageBox.Show("Failed to launch OpenDoja after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                     Exit Sub
                 End If
+
+                SendAppLaunch(Path.GetFileName(GameJAM))
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1542,6 +1548,8 @@ Namespace My.Managers
                     MessageBox.Show("Failed to launch REMEXA after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                     Exit Sub
                 End If
+
+                SendAppLaunch(Path.GetFileName(GameJAM))
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1622,6 +1630,8 @@ Namespace My.Managers
                     MessageBox.Show("Failed to launch KEmulator after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                     Exit Sub
                 End If
+
+                SendAppLaunch(Path.GetFileName(GameJAM))
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1738,6 +1748,8 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
+                SendAppLaunch(Path.GetFileName(GameJAM))
+
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
                     Await LaunchShaderGlass(Path.GetFileNameWithoutExtension(jamPath))
@@ -1814,6 +1826,8 @@ Namespace My.Managers
                     MessageBox.Show("Failed to launch VODAFONE after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                     Exit Sub
                 End If
+
+                SendAppLaunch(Path.GetFileName(GameJAM))
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1903,6 +1917,8 @@ Namespace My.Managers
                     End If
                 End If
 
+                SendAppLaunch(Path.GetFileName(GameJAM))
+
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
                     logger.Logger.LogInfo("[ShaderGlass] Not Supported for FreeJ2ME, Disabling")
@@ -1983,6 +1999,8 @@ Namespace My.Managers
                     MessageBox.Show("Failed to launch FLASH after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                     Exit Sub
                 End If
+
+                SendAppLaunch(Path.GetFileName(GameJAM))
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -2084,7 +2102,9 @@ Namespace My.Managers
                     logger.Logger.LogInfo($"[Machi-Chara] Launching official SDK emulator for: {cfdPath}")
                 End If
 
-                Process.Start(processInfo)
+                Dim launchedProcess As Process = Process.Start(processInfo)
+                If launchedProcess Is Nothing Then Throw New InvalidOperationException("Machi-Chara did not start.")
+                SendAppLaunch(Path.GetFileName(CFDFile))
 
             Catch ex As Exception
                 logger.Logger.LogError($"[Machi-Chara] Failed to launch: {ex}")
@@ -2119,7 +2139,9 @@ Namespace My.Managers
                 processInfo.WorkingDirectory = Path.GetDirectoryName(charadenexePath)
 
                 ' Start the process
-                Process.Start(processInfo)
+                Dim launchedProcess As Process = Process.Start(processInfo)
+                If launchedProcess Is Nothing Then Throw New InvalidOperationException("Chara-Den did not start.")
+                SendAppLaunch(Path.GetFileName(AFDFile))
 
             Catch ex As Exception
                 MessageBox.Show($"Failed to launch the command: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -2177,15 +2199,7 @@ Namespace My.Managers
                     .WorkingDirectory = Path.GetDirectoryName(REMEXAExePath)
                 }
 
-                Dim process As Process = Process.Start(psi)
-
-                ' Optional delay to allow Java process to spawn
-                Await Task.Delay(500)
-
-                ' Check for any java process
-                Dim javaRunning As Boolean = Process.GetProcessesByName("java").Any()
-
-                Return javaRunning
+                Return Await StartJavaAppAsync(psi)
 
             Catch ex As Exception
                 logger.Logger.LogError($"[JavaLaunch] Failed to start Java app: {ex.Message}")
@@ -2194,23 +2208,15 @@ Namespace My.Managers
         End Function
         Public Async Function LaunchKemulatorAppAsync(javapath As String, KemulatorExePath As String, jarPath As String) As Task(Of Boolean)
             Try
-                ' Proper quoting for cmd.exe
-                Dim arguments As String = $"/C """"{javapath}"" -jar ""{Path.GetFileName(KemulatorExePath)}"" -jar ""{jarPath}"""""
+                Dim arguments As String = $"-jar ""{Path.GetFileName(KemulatorExePath)}"" -jar ""{jarPath}"""
 
-                Dim psi As New ProcessStartInfo("cmd.exe", arguments) With {
+                Dim psi As New ProcessStartInfo(javapath, arguments) With {
                     .UseShellExecute = False,
+                    .CreateNoWindow = True,
                     .WorkingDirectory = Path.GetDirectoryName(KemulatorExePath)
                 }
 
-                Dim process As Process = Process.Start(psi)
-
-                ' Optional delay to allow Java process to spawn
-                Await Task.Delay(1000)
-
-                ' Check for any java process
-                Dim javaRunning As Boolean = Process.GetProcessesByName("java").Any()
-
-                Return javaRunning
+                Return Await StartJavaAppAsync(psi, 1000)
 
             Catch ex As Exception
                 logger.Logger.LogError($"[JavaLaunch] Failed to start Java app: {ex.Message}")
@@ -2240,15 +2246,7 @@ Namespace My.Managers
                     .WorkingDirectory = Path.GetDirectoryName(opendojaExePath)
                 }
 
-                Dim process As Process = Process.Start(psi)
-
-                ' Optional delay to allow Java process to spawn
-                Await Task.Delay(500)
-
-                ' Check for any java process
-                Dim javaRunning As Boolean = Process.GetProcessesByName("java").Any()
-
-                Return javaRunning
+                Return Await StartJavaAppAsync(psi)
 
             Catch ex As Exception
                 logger.Logger.LogError($"[JavaLaunch] Failed to start Java app: {ex.Message}")
@@ -2257,28 +2255,28 @@ Namespace My.Managers
         End Function
         Public Async Function LaunchFreeJ2MEAppAsync(javapath As String, FreeJ2MEExePath As String, kjxjarPath As String) As Task(Of Boolean)
             Try
-                ' Proper quoting for cmd.exe
-                Dim arguments As String = $"/C """"{javapath}"" -jar ""{Path.GetFileName(FreeJ2MEExePath)}"" ""{kjxjarPath}"""""
+                Dim arguments As String = $"-jar ""{Path.GetFileName(FreeJ2MEExePath)}"" ""{kjxjarPath}"""
 
-                Dim psi As New ProcessStartInfo("cmd.exe", arguments) With {
+                Dim psi As New ProcessStartInfo(javapath, arguments) With {
                     .UseShellExecute = False,
+                    .CreateNoWindow = True,
                     .WorkingDirectory = Path.GetDirectoryName(FreeJ2MEExePath)
                 }
 
-                Dim process As Process = Process.Start(psi)
-
-                ' Optional delay to allow Java process to spawn
-                Await Task.Delay(1000)
-
-                ' Check for any java process
-                Dim javaRunning As Boolean = Process.GetProcessesByName("java").Any()
-
-                Return javaRunning
+                Return Await StartJavaAppAsync(psi, 1000)
 
             Catch ex As Exception
                 logger.Logger.LogError($"[JavaLaunch] Failed to start Java app: {ex.Message}")
                 Return False
             End Try
+        End Function
+
+        Private Shared Async Function StartJavaAppAsync(startInfo As ProcessStartInfo, Optional startupDelayMs As Integer = 500) As Task(Of Boolean)
+            Using launchedProcess As Process = Process.Start(startInfo)
+                If launchedProcess Is Nothing Then Return False
+                Await Task.Delay(startupDelayMs)
+                Return Not launchedProcess.HasExited
+            End Using
         End Function
 
         'Launch App Helpers

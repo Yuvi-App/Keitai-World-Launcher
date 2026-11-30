@@ -2383,7 +2383,6 @@ Public Class MainForm
                 launchMessage &= $"{Environment.NewLine}Variant: {selectedVariant}"
             End If
             NotificationManager.ShowInformation(Me, "Launching app", launchMessage)
-            UtilManager.SendAppLaunch(Path.GetFileName(CurrentSelectedGameJAM))
             Dim isEmulatorsRunning As Boolean = ProcessManager.CheckAndCloseAllEmulators()
             If isEmulatorsRunning Then
                 Logger.LogWarning("An emulator is still running. User is attempting to Launch another App.")
@@ -2524,7 +2523,6 @@ Public Class MainForm
                 Return
             End If
             NotificationManager.ShowInformation(Me, "Launching Machi-Chara", $"Opening '{CurrentSelectedMachiCharaCFD}'.")
-            UtilManager.SendAppLaunch(Path.GetFileName(CurrentSelectedMachiCharaCFD))
             Dim useDesktopCompanion = String.Equals(
                 DefaultMachiCharaLauncher,
                 MachiCharaDesktopLauncherKey,
@@ -2560,7 +2558,6 @@ Public Class MainForm
                 Return
             End If
             NotificationManager.ShowInformation(Me, "Launching Chara-Den", $"Opening '{CurrentSelectedCharaDenAFD}'.")
-            UtilManager.SendAppLaunch(Path.GetFileName(CurrentSelectedCharaDenAFD))
             utilManager.LaunchCustomCharaDenCommand(CharaDenExe, CurrentSelectedCharaDenAFD)
         End If
     End Sub
