@@ -48,6 +48,7 @@ Public Class MainForm
     Public Shared UsingJDK1_8 As Boolean = False
     Private java8Available As Boolean = False
     Private WithEvents searchDebounceTimer As New Timer With {.Interval = 400}
+    Private _gameFilterSequence As Integer
 
     'Directory Var
     Public DownloadsFolder As String = "data\downloads"
@@ -476,10 +477,10 @@ Public Class MainForm
     End Function
 
     ' General Other Function
-    Private Shared Sub EnableDoubleBuffering(lv As ListView)
-        Dim prop = GetType(ListView).GetProperty("DoubleBuffered",
+    Private Shared Sub EnableDoubleBuffering(control As Control)
+        Dim prop = GetType(Control).GetProperty("DoubleBuffered",
         Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
-        prop.SetValue(lv, True)
+        prop.SetValue(control, True)
     End Sub
     Private Sub ShowEmulatorDisclaimer(emulatorName As String)
         If Not CompletedBootSequence Then Return
@@ -884,6 +885,9 @@ Public Class MainForm
         End Try
     End Function
     Private Async Function FilterAndHighlightGamesAsync() As Task
+        _gameFilterSequence += 1
+        Dim filterSequence = _gameFilterSequence
+        If games Is Nothing Then Return
         ' Get filter and search term from UI (must be done on UI thread)
         Dim selectedFilter As String = cbxFilterType.SelectedItem?.ToString().ToLower()
         Dim searchTerm As String = txtLVSearch.Text.Trim()
@@ -940,6 +944,8 @@ Public Class MainForm
 
                                                                         Return result
                                                                     End Function)
+
+        If IsDisposed OrElse filterSequence <> _gameFilterSequence Then Return
 
         ' Update UI
         ' Resolve titles after filtering so a preference changed during the await is respected.
@@ -2872,11 +2878,13 @@ Public Class MainForm
         Process.Start(psi)
     End Sub
     'TabPage Changes
-    Private Sub tabs(sender As Object, e As EventArgs) Handles MaterialTabControl1.SelectedIndexChanged
+    Private Async Sub tabs(sender As Object, e As EventArgs) Handles MaterialTabControl1.SelectedIndexChanged
         If MaterialTabControl1.SelectedTab Is tpStats Then
             LoadPlaytimesToListView()
         ElseIf MaterialTabControl1.SelectedTab Is tpConfig Then
             FillCurrenttUIDLabel()
+        ElseIf _tpPopular IsNot Nothing AndAlso MaterialTabControl1.SelectedTab Is _tpPopular Then
+            Await LoadPopularAppsAsync()
         End If
     End Sub
 

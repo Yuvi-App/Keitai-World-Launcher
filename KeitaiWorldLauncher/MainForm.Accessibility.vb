@@ -40,7 +40,7 @@ Partial Public Class MainForm
         SetAccessible(
             MaterialTabSelector1,
             "Main navigation",
-            "Home, Library, Settings, and Activity. Use the left and right arrow keys, or press Control plus 1 through 4, to switch sections.")
+            "Home, Library, Settings, Activity, and Popular this week. Use the left and right arrow keys, or press Control plus 1 through 5, to switch sections.")
         MaterialTabSelector1.AccessibleRole = AccessibleRole.PageTabList
         MaterialTabSelector1.TabStop = True
 
@@ -171,6 +171,9 @@ Partial Public Class MainForm
         Dim activityRefresh = FindByAccessibleName(tpStats, "Refresh activity")
         If activityRefresh IsNot Nothing Then activityRefresh.TabIndex = 0
         lvwPlaytimes.TabIndex = 1
+        _cbxPopularEmulator.TabIndex = 0
+        _btnPopularRefresh.TabIndex = 1
+        _popularCards.TabIndex = 0
     End Sub
 
     Private Shared Sub ConfigureCharacterTabOrder(
@@ -298,6 +301,9 @@ Partial Public Class MainForm
             Case Keys.Control Or Keys.D4, Keys.Control Or Keys.NumPad4
                 SelectMainSection(tpStats)
                 Return True
+            Case Keys.Control Or Keys.D5, Keys.Control Or Keys.NumPad5
+                SelectMainSection(_tpPopular)
+                Return True
             Case Keys.Control Or Keys.F
                 If MaterialTabControl1.SelectedTab Is tpAppli Then
                     FocusCurrentLibrarySearch()
@@ -319,6 +325,8 @@ Partial Public Class MainForm
         ElseIf page Is tpStats Then
             Dim activityRefresh = FindByAccessibleName(tpStats, "Refresh activity")
             If activityRefresh IsNot Nothing Then activityRefresh.Focus() Else FocusFirstFocusable(tpStats)
+        ElseIf page Is _tpPopular Then
+            _cbxPopularEmulator.Focus()
         Else
             FocusFirstFocusable(page)
         End If
@@ -333,6 +341,8 @@ Partial Public Class MainForm
         ElseIf page Is tpStats Then
             Dim activityRefresh = FindByAccessibleName(tpStats, "Refresh activity")
             If activityRefresh IsNot Nothing Then activityRefresh.Focus() Else FocusFirstFocusable(tpStats)
+        ElseIf page Is _tpPopular Then
+            _cbxPopularEmulator.Focus()
         Else
             FocusFirstFocusable(page)
         End If

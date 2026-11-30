@@ -1,8 +1,10 @@
 Imports System.IO
+Imports System.Drawing.Drawing2D
 Imports System.Threading
 Imports KeitaiWorldLauncher.My.logger
 Imports KeitaiWorldLauncher.My.Managers
 Imports KeitaiWorldLauncher.My.Models
+Imports Newtonsoft.Json.Linq
 
 Partial Public Class MainForm
     Private Const MachiCharaOfficialLauncherKey As String = "OfficialSDK"
@@ -61,6 +63,24 @@ Partial Public Class MainForm
     Private _lblActivityHistoryCount As Label
     Private _activityEmptyState As Label
 
+    Private _tpPopular As TabPage
+    Private _popularCards As FlowLayoutPanel
+    Private _cbxPopularEmulator As ComboBox
+    Private _btnPopularRefresh As Button
+    Private _lblPopularStatus As Label
+    Private _popularEmptyState As Label
+    Private _popularRequestSequence As Integer
+    Private _popularApps As New List(Of PopularApp)
+    Private _popularFeed As JObject
+    Private _popularFeedExpiresAt As DateTimeOffset
+    Private _popularFeedTask As Task(Of JObject)
+
+    Private Class PopularApp
+        Public Property AppName As String
+        Public Property Emulator As String
+        Public Property Plays As Long
+    End Class
+
     Private _settingsNavigation As ListBox
     Private _settingsPages As List(Of Panel)
     Private _cbxGameTitleLanguage As ComboBox
@@ -96,6 +116,7 @@ Partial Public Class MainForm
             BuildCompactMachiCharaLayout()
             BuildCompactCharaDenLayout()
             StyleActivityView()
+            BuildPopularView()
             StyleSettingsView()
             InitializeAccessibilityPolish()
 
@@ -336,6 +357,346 @@ Partial Public Class MainForm
             .Text = text,
             .TextAlign = alignment
         }
+    End Function
+
+    Private Sub BuildPopularView()
+        _tpPopular = New TabPage("Popular this week") With {
+            .BackColor = CompactUiTheme.AppBackground,
+            .Padding = New Padding(16, 14, 16, 16)
+        }
+        MaterialTabControl1.TabPages.Add(_tpPopular)
+
+        Dim root As New TableLayoutPanel With {
+            .BackColor = CompactUiTheme.AppBackground, .Dock = DockStyle.Fill,
+            .ColumnCount = 1, .RowCount = 3, .Margin = New Padding(0)
+        }
+        root.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100))
+        root.RowStyles.Add(New RowStyle(SizeType.Absolute, 58))
+        root.RowStyles.Add(New RowStyle(SizeType.Absolute, 30))
+        root.RowStyles.Add(New RowStyle(SizeType.Percent, 100))
+
+        Dim header As New Panel With {.Dock = DockStyle.Fill, .Margin = New Padding(0)}
+        Dim title As New Label With {
+            .Font = FixedLayout.CreateFont("Segoe UI Semibold", 17.0F, FontStyle.Bold),
+            .ForeColor = CompactUiTheme.TextPrimary, .Location = New Point(0, 0),
+            .Size = New Size(420, 31), .Text = "Popular this week"
+        }
+        _lblPopularStatus = New Label With {
+            .Font = FixedLayout.CreateFont("Segoe UI", 9.0F),
+            .ForeColor = CompactUiTheme.TextSecondary, .Location = New Point(2, 32),
+            .Size = New Size(760, 20), .Text = "Most played across all KWL users this week."
+        }
+        Dim filterLabel As New Label With {
+            .AutoSize = True, .Text = "Emulator", .ForeColor = CompactUiTheme.TextSecondary,
+            .Font = FixedLayout.CreateFont("Segoe UI", 9.0F)
+        }
+        _cbxPopularEmulator = New ComboBox With {
+            .DropDownStyle = ComboBoxStyle.DropDownList,
+            .Font = FixedLayout.CreateFont("Segoe UI", 9.5F), .Width = 150,
+            .AccessibleName = "Popular apps emulator filter", .TabIndex = 0
+        }
+        _cbxPopularEmulator.Items.AddRange(New Object() {
+            "All", "DOJA", "STAR", "JSKY", "Vodafone", "SoftBank",
+            "AirEdge", "EZplus", "Flash", "MachiChara", "CharaDen"
+        })
+        _cbxPopularEmulator.SelectedIndex = 0
+        _btnPopularRefresh = CompactUiTheme.CreateCompactButton("Refresh")
+        _btnPopularRefresh.AccessibleName = "Refresh popular apps"
+        _btnPopularRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        _btnPopularRefresh.Size = New Size(86, 32)
+        _btnPopularRefresh.TabIndex = 1
+        AddHandler header.Resize,
+            Sub()
+                _btnPopularRefresh.Location = New Point(Math.Max(0, header.ClientSize.Width - _btnPopularRefresh.Width), 8)
+                _cbxPopularEmulator.Location = New Point(_btnPopularRefresh.Left - 162, 9)
+                filterLabel.Location = New Point(_cbxPopularEmulator.Left - 68, 13)
+            End Sub
+        header.Controls.AddRange(New Control() {title, _lblPopularStatus, filterLabel, _cbxPopularEmulator, _btnPopularRefresh})
+
+        Dim hint As New Label With {
+            .Dock = DockStyle.Fill, .Text = "COMMUNITY TOP 10  " & ChrW(&H2022) & "  Select an app to open it in Library",
+            .Font = FixedLayout.CreateFont("Segoe UI Semibold", 8.5F, FontStyle.Bold),
+            .ForeColor = CompactUiTheme.TextSecondary, .TextAlign = ContentAlignment.MiddleLeft,
+            .Margin = New Padding(0)
+        }
+        Dim content As New Panel With {.Dock = DockStyle.Fill, .Margin = New Padding(0)}
+        _popularCards = New FlowLayoutPanel With {
+            .Dock = DockStyle.Fill, .AutoScroll = True, .WrapContents = True,
+            .BackColor = CompactUiTheme.AppBackground, .Margin = New Padding(0),
+            .AccessibleName = "Popular apps this week", .TabIndex = 0
+        }
+        EnableDoubleBuffering(_popularCards)
+        _popularEmptyState = New Label With {
+            .Dock = DockStyle.Fill, .BackColor = CompactUiTheme.AppBackground,
+            .ForeColor = CompactUiTheme.TextSecondary, .Font = FixedLayout.CreateFont("Segoe UI", 10.0F),
+            .Text = "Select this tab to load popular apps.", .TextAlign = ContentAlignment.MiddleCenter
+        }
+        content.Controls.Add(_popularCards)
+        content.Controls.Add(_popularEmptyState)
+        _popularEmptyState.BringToFront()
+        root.Controls.Add(header, 0, 0)
+        root.Controls.Add(hint, 0, 1)
+        root.Controls.Add(content, 0, 2)
+        _tpPopular.Controls.Add(root)
+
+        AddHandler _cbxPopularEmulator.SelectedIndexChanged, AddressOf PopularRefresh_Click
+        AddHandler _btnPopularRefresh.Click, AddressOf PopularRefresh_Click
+        AddHandler _popularCards.SizeChanged, Sub() ResizePopularCards()
+    End Sub
+
+    Private Async Sub PopularRefresh_Click(sender As Object, e As EventArgs)
+        Await LoadPopularAppsAsync(sender Is _btnPopularRefresh)
+    End Sub
+
+    Private Async Function DownloadPopularFeedAsync() As Task(Of JObject)
+        Dim json = Await Http.GetStringAsync("https://keitaiarchive.org/ptw.json?t=" & DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString())
+        Dim feed = JObject.Parse(json)
+        If feed.Value(Of Integer)("schemaVersion") <> 1 OrElse TryCast(feed("rankings"), JObject) Is Nothing Then
+            Throw New InvalidDataException("Invalid popular apps feed.")
+        End If
+        Return feed
+    End Function
+
+    Private Async Function LoadPopularAppsAsync(Optional forceRefresh As Boolean = False) As Task
+        _popularRequestSequence += 1
+        Dim requestSequence = _popularRequestSequence
+        Dim emulator = _cbxPopularEmulator.SelectedItem.ToString().ToLowerInvariant()
+        _btnPopularRefresh.Enabled = False
+        _popularApps.Clear()
+        ClearPopularCards()
+        _popularEmptyState.Text = "Loading popular apps..."
+        _popularEmptyState.Visible = True
+        _popularEmptyState.BringToFront()
+        Try
+            Dim feed = _popularFeed
+            If forceRefresh OrElse feed Is Nothing OrElse DateTimeOffset.UtcNow >= _popularFeedExpiresAt OrElse
+               (_popularFeedTask IsNot Nothing AndAlso Not _popularFeedTask.IsCompleted) Then
+                If _popularFeedTask Is Nothing OrElse _popularFeedTask.IsCompleted Then
+                    _popularFeedTask = DownloadPopularFeedAsync()
+                End If
+                feed = Await _popularFeedTask
+                If IsDisposed OrElse requestSequence <> _popularRequestSequence Then Return
+                _popularFeed = feed
+                _popularFeedExpiresAt = DateTimeOffset.UtcNow.AddMinutes(5)
+            End If
+            If IsDisposed OrElse requestSequence <> _popularRequestSequence Then Return
+            Dim response = TryCast(feed("rankings")(emulator), JObject)
+            If response Is Nothing Then Throw New InvalidDataException("Missing emulator ranking.")
+            Dim apps = TryCast(response("apps"), JArray)
+            If Not response.Value(Of Boolean)("ok") OrElse apps Is Nothing Then
+                Throw New InvalidDataException("Invalid popular apps response.")
+            End If
+            _popularApps = apps.ToObject(Of List(Of PopularApp))().
+                Where(Function(app) Not String.IsNullOrWhiteSpace(app.AppName) AndAlso app.Plays > 0).
+                Take(10).ToList()
+            _lblPopularStatus.Text = $"Week of {response.Value(Of String)("weekStart")}"
+            RenderPopularApps()
+        Catch ex As Exception
+            If IsDisposed OrElse requestSequence <> _popularRequestSequence Then Return
+            _popularEmptyState.Text = "Popular apps are unavailable right now. Try Refresh."
+            Logger.LogWarning($"[Popular] Unable to load weekly rankings: {ex.Message}")
+        Finally
+            If Not IsDisposed AndAlso requestSequence = _popularRequestSequence Then _btnPopularRefresh.Enabled = True
+        End Try
+    End Function
+
+    Private Function FindPopularApp(app As PopularApp) As Object
+        Dim name = Path.GetFileNameWithoutExtension(app.AppName)
+        Select Case app.Emulator
+            Case "machichara"
+                Return machicharas?.FirstOrDefault(Function(item) String.Equals(Path.GetFileNameWithoutExtension(item.CFDName), name, StringComparison.OrdinalIgnoreCase))
+            Case "charaden"
+                Return charadens?.FirstOrDefault(Function(item) String.Equals(Path.GetFileNameWithoutExtension(item.AFDName), name, StringComparison.OrdinalIgnoreCase))
+            Case Else
+                Return games?.FirstOrDefault(Function(game) String.Equals(game.Emulator, app.Emulator, StringComparison.OrdinalIgnoreCase) AndAlso
+                    String.Equals(Path.GetFileNameWithoutExtension(game.ZIPName), name, StringComparison.OrdinalIgnoreCase))
+        End Select
+    End Function
+
+    Private Sub RenderPopularApps()
+        If _popularCards Is Nothing Then Return
+        _popularCards.SuspendLayout()
+        Try
+            ClearPopularCards()
+            For Each app In _popularApps
+                Dim target = FindPopularApp(app)
+                Dim title = Path.GetFileNameWithoutExtension(app.AppName).Replace("_", " ")
+                If TypeOf target Is Game Then
+                    title = GetGameDisplayTitle(DirectCast(target, Game))
+                ElseIf TypeOf target Is MachiChara Then
+                    title = DirectCast(target, MachiChara).ENTitle
+                ElseIf TypeOf target Is CharaDen Then
+                    title = DirectCast(target, CharaDen).ENTitle
+                End If
+                Dim rank = _popularCards.Controls.Count + 1
+                Dim platform = app.Emulator.ToUpperInvariant()
+                If app.Emulator = "machichara" Then platform = "Machi-Chara"
+                If app.Emulator = "charaden" Then platform = "Chara-Den"
+                Dim card As New Button With {
+                    .Tag = app,
+                    .Text = title, .UseMnemonic = False, .FlatStyle = FlatStyle.Flat,
+                    .BackColor = CompactUiTheme.AppBackground, .Cursor = Cursors.Hand,
+                    .Margin = New Padding(0, 0, 12, 12), .TabIndex = rank - 1,
+                    .AccessibleName = $"Rank {rank}: {title}, {platform}, {app.Plays:N0} {If(app.Plays = 1, "play", "plays")}",
+                    .AccessibleDescription = If(target Is Nothing, "This app is not in your current library.", "Open this app in Library.")
+                }
+                card.FlatAppearance.BorderSize = 0
+                card.FlatAppearance.MouseOverBackColor = CompactUiTheme.AppBackground
+                card.FlatAppearance.MouseDownBackColor = CompactUiTheme.AppBackground
+                Dim plays = app.Plays
+                AddHandler card.Paint, Sub(sender, e) DrawPopularCard(DirectCast(sender, Button), e.Graphics, rank, title, platform, plays)
+                AddHandler card.MouseEnter, Sub() card.Invalidate()
+                AddHandler card.MouseLeave, Sub() card.Invalidate()
+                AddHandler card.GotFocus,
+                    Sub()
+                        _popularCards.ScrollControlIntoView(card)
+                        card.Invalidate()
+                    End Sub
+                AddHandler card.LostFocus, Sub() card.Invalidate()
+                AddHandler card.Click, AddressOf PopularApp_Click
+                _productToolTips?.SetToolTip(card, title)
+                _popularCards.Controls.Add(card)
+            Next
+            _popularCards.AutoScrollPosition = Point.Empty
+            ResizePopularCards()
+        Finally
+            _popularCards.ResumeLayout(True)
+        End Try
+        _popularEmptyState.Text = "No plays recorded this week for this emulator."
+        _popularEmptyState.Visible = _popularCards.Controls.Count = 0
+    End Sub
+
+    Private Sub ClearPopularCards()
+        While _popularCards.Controls.Count > 0
+            _popularCards.Controls(0).Dispose()
+        End While
+    End Sub
+
+    Private Sub ResizePopularCards()
+        Dim available = Math.Max(300, _popularCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4)
+        For index = 0 To _popularCards.Controls.Count - 1
+            _popularCards.Controls(index).Size = If(index = 0,
+                New Size(available - 12, 132), New Size(available \ 3 - 12, 122))
+        Next
+    End Sub
+
+    Private Async Sub PopularApp_Click(sender As Object, e As EventArgs)
+        Await OpenPopularAppAsync(DirectCast(DirectCast(sender, Control).Tag, PopularApp))
+    End Sub
+
+    Private Async Function OpenPopularAppAsync(app As PopularApp) As Task
+        If app Is Nothing Then Return
+        Dim target = FindPopularApp(app)
+        If target Is Nothing Then
+            NotificationManager.ShowInformation(Me, "App unavailable", "This app is not in your current library.")
+            Return
+        End If
+
+        MaterialTabControl1.SelectedTab = tpAppli
+        Dim list As ListView
+        If TypeOf target Is Game Then
+            _libraryCategoryTabs.SelectedIndex = 0
+            txtLVSearch.Clear()
+            searchDebounceTimer.Stop()
+            cbxFilterType.SelectedIndex = 0
+            Await FilterAndHighlightGamesAsync()
+            list = ListViewGames
+        ElseIf TypeOf target Is MachiChara Then
+            _libraryCategoryTabs.SelectedIndex = 1
+            _txtMachiSearch.Clear()
+            list = ListViewMachiChara
+        Else
+            _libraryCategoryTabs.SelectedIndex = 2
+            _txtCharaSearch.Clear()
+            list = ListViewCharaDen
+        End If
+        If IsDisposed Then Return
+        Dim selected = list.Items.Cast(Of ListViewItem)().FirstOrDefault(Function(item) item.Tag Is target)
+        If selected Is Nothing Then Return
+        For Each item As ListViewItem In list.SelectedItems.Cast(Of ListViewItem)().ToArray()
+            item.Selected = False
+        Next
+        selected.Selected = True
+        selected.Focused = True
+        selected.EnsureVisible()
+        list.Focus()
+    End Function
+
+    Private Sub DrawPopularCard(card As Button, graphics As Graphics, rank As Integer, title As String, platform As String, plays As Long)
+        graphics.SmoothingMode = SmoothingMode.AntiAlias
+        Dim featured = rank = 1
+        Dim hovered = card.ClientRectangle.Contains(card.PointToClient(Control.MousePosition))
+        Dim bounds As New Rectangle(1, 1, card.Width - 3, card.Height - 3)
+        Dim foreground = If(featured, Color.White, CompactUiTheme.TextPrimary)
+        Dim muted = If(featured, Color.FromArgb(218, 224, 255), CompactUiTheme.TextSecondary)
+        Dim accent = If(rank = 2, Color.FromArgb(101, 120, 148), If(rank = 3, Color.FromArgb(173, 104, 57), CompactUiTheme.Primary))
+        Using outline = PopularCardOutline(bounds, 12)
+            If featured Then
+                Using fill As New LinearGradientBrush(bounds, CompactUiTheme.Primary, Color.FromArgb(91, 64, 146), 0.0F)
+                    graphics.FillPath(fill, outline)
+                End Using
+                Using decoration As New SolidBrush(Color.FromArgb(16, Color.White))
+                    graphics.FillEllipse(decoration, card.Width - 310, -110, 360, 360)
+                    graphics.FillEllipse(decoration, card.Width - 140, -40, 220, 220)
+                End Using
+            Else
+                Using fill As New SolidBrush(If(hovered OrElse card.Focused, Color.FromArgb(240, 243, 255), CompactUiTheme.Surface))
+                    graphics.FillPath(fill, outline)
+                End Using
+            End If
+            Using pen As New Pen(If(card.Focused, CompactUiTheme.Accent, If(featured OrElse hovered, CompactUiTheme.Primary, CompactUiTheme.Border)), If(card.Focused, 2.0F, 1.0F))
+                graphics.DrawPath(pen, outline)
+            End Using
+        End Using
+
+        Dim badge As New Rectangle(If(featured, 22, 16), If(featured, 35, 20), If(featured, 54, 34), If(featured, 54, 34))
+        Using fill As New SolidBrush(If(featured, Color.FromArgb(48, Color.White), If(rank = 3, Color.FromArgb(253, 239, 225), Color.FromArgb(236, 240, 248))))
+            graphics.FillEllipse(fill, badge)
+        End Using
+        Using rankFont = FixedLayout.CreateFont("Segoe UI Semibold", If(featured, 19.0F, 11.0F), FontStyle.Bold)
+            TextRenderer.DrawText(graphics, rank.ToString("00"), rankFont, badge, If(featured, Color.White, accent),
+                                  TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+        End Using
+
+        Dim textLeft = If(featured, 98, 64)
+        Using titleFont = FixedLayout.CreateFont("Segoe UI Semibold", If(featured, 21.0F, 11.5F), FontStyle.Bold),
+              smallFont = FixedLayout.CreateFont("Segoe UI", 8.5F),
+              countFont = FixedLayout.CreateFont("Segoe UI Semibold", If(featured, 27.0F, 11.0F), FontStyle.Bold),
+              badgeFont = FixedLayout.CreateFont("Segoe UI Semibold", 8.0F, FontStyle.Bold)
+            If featured Then
+                TextRenderer.DrawText(graphics, "MOST PLAYED THIS WEEK", badgeFont, New Rectangle(textLeft, 20, card.Width - 340, 18), muted, TextFormatFlags.NoPadding)
+            End If
+            Dim titleBounds As New Rectangle(textLeft, If(featured, 42, 18), card.Width - textLeft - If(featured, 250, 20), If(featured, 38, 44))
+            TextRenderer.DrawText(graphics, title, titleFont, titleBounds, foreground,
+                TextFormatFlags.NoPrefix Or TextFormatFlags.NoPadding Or TextFormatFlags.EndEllipsis Or If(featured, TextFormatFlags.SingleLine, TextFormatFlags.WordBreak))
+
+            Dim platformBounds As New Rectangle(textLeft, If(featured, 91, 78), TextRenderer.MeasureText(platform, badgeFont).Width + 14, 22)
+            Using pill = PopularCardOutline(platformBounds, 6), fill As New SolidBrush(If(featured, Color.FromArgb(38, Color.White), Color.FromArgb(237, 240, 250)))
+                graphics.FillPath(fill, pill)
+            End Using
+            TextRenderer.DrawText(graphics, platform, badgeFont, platformBounds, If(featured, Color.White, CompactUiTheme.Primary),
+                TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            If featured Then
+                TextRenderer.DrawText(graphics, plays.ToString("N0"), countFont, New Rectangle(card.Width - 226, 34, 178, 48), Color.White,
+                    TextFormatFlags.Right Or TextFormatFlags.NoPadding)
+                TextRenderer.DrawText(graphics, If(plays = 1, "play this week", "plays this week"), smallFont, New Rectangle(card.Width - 226, 86, 178, 24), muted,
+                    TextFormatFlags.Right Or TextFormatFlags.NoPadding)
+            Else
+                TextRenderer.DrawText(graphics, $"{plays:N0} {If(plays = 1, "play", "plays")}", countFont, New Rectangle(card.Width - 154, 78, 132, 24), foreground,
+                    TextFormatFlags.Right Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
+            End If
+        End Using
+    End Sub
+
+    Private Shared Function PopularCardOutline(bounds As Rectangle, radius As Integer) As GraphicsPath
+        Dim path As New GraphicsPath()
+        Dim diameter = radius * 2
+        path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90)
+        path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90)
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90)
+        path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90)
+        path.CloseFigure()
+        Return path
     End Function
 
     Private Function CreateActivityStatCard(
@@ -1005,6 +1366,7 @@ Partial Public Class MainForm
         Finally
             ListViewGames.EndUpdate()
         End Try
+        RenderPopularApps()
     End Sub
 
     Private Sub ApplyHideOriginalAppsSettingFromConfig()
@@ -1243,7 +1605,12 @@ Partial Public Class MainForm
             "full",
             shaderContent)
         Dim shaderForm = CreateSettingsForm(24.0F)
+        shaderForm.Dock = DockStyle.Top
+        shaderForm.Height = 34
         AddSettingsField(shaderForm, 0, "Default shader", cbxShaderGlass_Shader)
+        cbxShaderGlass_Shader.DropDownStyle = ComboBoxStyle.DropDownList
+        cbxShaderGlass_Shader.Dock = DockStyle.None
+        cbxShaderGlass_Shader.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         shaderContent.Controls.Add(shaderForm)
         flow.Controls.Add(shaderCard)
         ResizeSettingsCards(flow)
