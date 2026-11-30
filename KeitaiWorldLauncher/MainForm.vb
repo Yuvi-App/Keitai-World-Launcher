@@ -1457,7 +1457,18 @@ Public Class MainForm
             cbxGameControllers.Enabled = True
             Return True
         Else
-            MessageBox.Show("No XInput controllers detected... Please connect one and try again.")
+            Dim controllerHelp =
+                "No XInput controllers were detected. Connect your controller by USB or Bluetooth and try again." & vbCrLf & vbCrLf &
+                "KWL's controller support requires Xbox-compatible (XInput) input." & vbCrLf & vbCrLf &
+                "PS4 / PS5 (DualShock 4 / DualSense): Use a tool such as DS4Windows, select Xbox 360 output in its profile, and keep it running while using KWL." & vbCrLf & vbCrLf &
+                "PS3 (DualShock 3): Use a compatible driver such as DsHidMini configured for XInput." & vbCrLf & vbCrLf &
+                "After setup, reconnect your controller and turn controller support on in KWL again."
+            UIDialogManager.ShowDetailsNotice(
+                Me,
+                "No XInput controllers detected",
+                controllerHelp,
+                "Close",
+                CompactDialogTone.Information)
             Return False
         End If
     End Function
