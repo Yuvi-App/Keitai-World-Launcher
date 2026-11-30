@@ -1,6 +1,7 @@
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports KeitaiWorldLauncher.My.Managers
 
 Public Enum CompactDialogTone
     Information
@@ -361,14 +362,22 @@ Public Class UIDialogManager
             formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
             formLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
-            Dim instructions As New Label With {
+            Dim instructions As New LinkLabel With {
+                .AccessibleName = "Request a Network UID and Terminal ID on the Keitai World Discord",
                 .Dock = DockStyle.Fill,
                 .Font = FixedLayout.CreateFont("Segoe UI", 9.0F),
                 .ForeColor = CompactUiTheme.TextSecondary,
-                .Text = "Get your Network UID from the Keitai Wiki Discord:" & Environment.NewLine &
-                        "1. Open the #Butler-sheep channel.  2. Select Get-UID.",
+                .LinkColor = CompactUiTheme.Primary,
+                .Text = "Join the Keitai World Discord, then visit" & Environment.NewLine &
+                        "#butler-sheep to request a UID/TID.",
                 .TextAlign = ContentAlignment.TopLeft
             }
+            instructions.Links.Clear()
+            instructions.Links.Add(instructions.Text.IndexOf("Keitai World Discord", StringComparison.Ordinal), "Keitai World Discord".Length, "https://discord.com/invite/tWUYbF3N9F")
+            AddHandler instructions.LinkClicked,
+                Async Sub(sender, e)
+                    Await UtilManager.OpenURLAsync(CStr(e.Link.LinkData))
+                End Sub
             Dim uidLabel = CreateFieldLabel("Network UID")
             Dim tidLabel = CreateFieldLabel("Terminal ID")
             _networkUidTextBox = CreateTextBox(currentNetworkUid, "Network UID")

@@ -1,6 +1,7 @@
 Imports System.IO
 Imports System.Threading
 Imports KeitaiWorldLauncher.My.logger
+Imports KeitaiWorldLauncher.My.Managers
 Imports KeitaiWorldLauncher.My.Models
 
 Partial Public Class MainForm
@@ -1260,7 +1261,7 @@ Partial Public Class MainForm
         Dim networkCard = CreateSettingsCard(
             "Network identity",
             "A Network UID and Terminal ID are required for supported online features.",
-            280,
+            320,
             "full",
             networkContent)
         Dim networkForm As New TableLayoutPanel With {
@@ -1269,15 +1270,34 @@ Partial Public Class MainForm
             .Dock = DockStyle.Fill,
             .Margin = New Padding(0),
             .Padding = New Padding(0),
-            .RowCount = 4
+            .RowCount = 5
         }
         networkForm.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 130.0F))
         networkForm.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 310.0F))
         networkForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 34.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
+
+        Dim identityHelp As New LinkLabel With {
+            .AccessibleName = "Request a Network UID and Terminal ID on the Keitai World Discord",
+            .Dock = DockStyle.Fill,
+            .Font = FixedLayout.CreateFont("Segoe UI", 9.0F),
+            .ForeColor = CompactUiTheme.TextSecondary,
+            .LinkColor = CompactUiTheme.Primary,
+            .Text = "Join the Keitai World Discord and visit #butler-sheep to request a UID/TID.",
+            .TextAlign = ContentAlignment.MiddleLeft
+        }
+        identityHelp.Links.Clear()
+        identityHelp.Links.Add(identityHelp.Text.IndexOf("Keitai World Discord", StringComparison.Ordinal), "Keitai World Discord".Length, "https://discord.com/invite/tWUYbF3N9F")
+        AddHandler identityHelp.LinkClicked,
+            Async Sub(sender, e)
+                Await UtilManager.OpenURLAsync(CStr(e.Link.LinkData))
+            End Sub
+        networkForm.Controls.Add(identityHelp, 0, 0)
+        networkForm.SetColumnSpan(identityHelp, 3)
 
         PrepareSettingsInput(txtCurrentUID)
         PrepareSettingsInput(txtCurrentTID)
@@ -1293,20 +1313,20 @@ Partial Public Class MainForm
             warning.Margin = New Padding(10, 0, 4, 0)
             warning.TextAlign = ContentAlignment.MiddleLeft
         Next
-        networkForm.Controls.Add(CreateSettingsFieldLabel("Network UID"), 0, 0)
-        networkForm.Controls.Add(txtCurrentUID, 1, 0)
-        networkForm.Controls.Add(lblInvalidUID, 2, 0)
-        networkForm.Controls.Add(CreateSettingsFieldLabel("Terminal ID"), 0, 1)
-        networkForm.Controls.Add(txtCurrentTID, 1, 1)
-        networkForm.Controls.Add(lblInvalidTID, 2, 1)
+        networkForm.Controls.Add(CreateSettingsFieldLabel("Network UID"), 0, 1)
+        networkForm.Controls.Add(txtCurrentUID, 1, 1)
+        networkForm.Controls.Add(lblInvalidUID, 2, 1)
+        networkForm.Controls.Add(CreateSettingsFieldLabel("Terminal ID"), 0, 2)
+        networkForm.Controls.Add(txtCurrentTID, 1, 2)
+        networkForm.Controls.Add(lblInvalidTID, 2, 2)
         PrepareSettingsInput(chkboxNetworkModifyURLS)
-        networkForm.Controls.Add(chkboxNetworkModifyURLS, 0, 2)
+        networkForm.Controls.Add(chkboxNetworkModifyURLS, 0, 3)
         networkForm.SetColumnSpan(chkboxNetworkModifyURLS, 3)
         btnUpdateNetworkUID.Text = "Update network identity"
         StyleSettingsButton(btnUpdateNetworkUID, True)
         btnUpdateNetworkUID.Width = 220
         btnUpdateNetworkUID.Margin = New Padding(4, 4, 4, 4)
-        networkForm.Controls.Add(btnUpdateNetworkUID, 1, 3)
+        networkForm.Controls.Add(btnUpdateNetworkUID, 1, 4)
         networkContent.Controls.Add(networkForm)
         flow.Controls.Add(networkCard)
         ResizeSettingsCards(flow)

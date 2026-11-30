@@ -2840,17 +2840,16 @@ Public Class MainForm
     'Help Options in TabPage
     Private Sub SetupLabelsinOptions()
         Dim troubleshootingMessage As String =
-    "   TROUBLESHOOTING ISSUES" & vbCrLf & vbCrLf &
-    "——————————————————————————" & vbCrLf & vbCrLf &
-    "If you are having trouble loading an App," & vbCrLf &
-    "try the following steps first:" & vbCrLf & vbCrLf &
-    "  1. Verify JDK8 is installed" & vbCrLf &
-    "  2. C++ Runtimes are installed" & vbCrLf &
-    "  3. Redownload the appli and try again" & vbCrLf & vbCrLf &
-    "Still having issues?" & vbCrLf & vbCrLf &
-    "Please visit the Keitai World Discord" & vbCrLf &
-    "and ask for help in the #troubleshooting channel." & vbCrLf &
-    "Our community is happy to assist!"
+            "If you have trouble launching an app or playing videos," & vbCrLf &
+            "make sure these dependencies are installed:" & vbCrLf & vbCrLf &
+            "• .NET Runtime: .NET 8.0 Desktop Runtime." & vbCrLf &
+            "• Java: Temurin JDK 24 or newer for packaged emulators." & vbCrLf &
+            "• C++ Runtime: Latest Microsoft Visual C++ Redistributable (x64 recommended)." & vbCrLf &
+            "• VLC: Required for video playback support." & vbCrLf & vbCrLf &
+            "Redownload the appli and try again." & vbCrLf & vbCrLf &
+            "Still having issues after these checks?" & vbCrLf &
+            "Visit the Keitai World Discord and ask for help" & vbCrLf &
+            "in the #troubleshooting channel."
         lblHelp_troubleshooting.Text = troubleshootingMessage
 
         Dim aboutText As String =
