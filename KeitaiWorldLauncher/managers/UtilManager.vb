@@ -560,9 +560,12 @@ Namespace My.Managers
                 ' Fail silently
             End Try
         End Sub
-        Public Shared Async Sub SendAppLaunch(inputAppName As String)
+        Public Shared Async Sub SendAppLaunch(inputAppName As String, emulatorType As String)
             Try
-                Dim json As String = $"{{""appName"":""{inputAppName}""}}"
+                Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(New With {
+                    .appName = inputAppName,
+                    .emulator = If(String.IsNullOrWhiteSpace(emulatorType), "unknown", emulatorType.Trim().ToLowerInvariant())
+                })
                 Dim content As New StringContent(json, Encoding.UTF8, "application/json")
                 Await Http.PostAsync("https://script.google.com/macros/s/AKfycbwtXDCzN-V2XYV-zDHkYfxJdDd6xPyR8xhHSpKrXhMFDQklkxgENVUvXSTcgablGoOvmQ/exec", content)
             Catch
@@ -1302,7 +1305,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), "doja")
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1401,7 +1404,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), "doja")
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1423,7 +1426,7 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Public Async Sub LaunchCustom_OpenDojaGameCommand(OpenDojaPath As String, OpenDojaEXELocation As String, GameJAM As String)
+        Public Async Sub LaunchCustom_OpenDojaGameCommand(OpenDojaPath As String, OpenDojaEXELocation As String, GameJAM As String, emulatorType As String)
             Try
                 logger.Logger.LogInfo("[Launch] Starting OpenDoja game launch sequence...")
 
@@ -1472,7 +1475,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1497,7 +1500,7 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Public Async Sub LaunchCustom_REMEXAGameCommand(REMEXAPATH As String, REMEXAEXELocation As String, GameJAM As String)
+        Public Async Sub LaunchCustom_REMEXAGameCommand(REMEXAPATH As String, REMEXAEXELocation As String, GameJAM As String, emulatorType As String)
             Try
                 logger.Logger.LogInfo("[Launch] Starting ReMEXA game launch sequence...")
 
@@ -1549,7 +1552,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1573,7 +1576,7 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Public Async Sub LaunchCustom_KEmulatorGameCommand(KEMUPATH As String, KEMUEXELocation As String, GameJAM As String)
+        Public Async Sub LaunchCustom_KEmulatorGameCommand(KEMUPATH As String, KEMUEXELocation As String, GameJAM As String, emulatorType As String)
             Try
                 logger.Logger.LogInfo("[Launch] Starting KEmulator game launch sequence...")
 
@@ -1631,7 +1634,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1748,7 +1751,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), "star")
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1827,7 +1830,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), "vodafone")
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -1849,7 +1852,7 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Public Async Sub LaunchCustom_FreeJ2MEGameCommand(freej2mePATH As String, freej2meEXELocation As String, GameJAM As String)
+        Public Async Sub LaunchCustom_FreeJ2MEGameCommand(freej2mePATH As String, freej2meEXELocation As String, GameJAM As String, emulatorType As String)
             Try
                 logger.Logger.LogInfo("[Launch] Starting FreeJ2ME game launch sequence...")
 
@@ -1917,7 +1920,7 @@ Namespace My.Managers
                     End If
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -2000,7 +2003,7 @@ Namespace My.Managers
                     Exit Sub
                 End If
 
-                SendAppLaunch(Path.GetFileName(GameJAM))
+                SendAppLaunch(Path.GetFileName(GameJAM), "flash")
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
@@ -2104,7 +2107,7 @@ Namespace My.Managers
 
                 Dim launchedProcess As Process = Process.Start(processInfo)
                 If launchedProcess Is Nothing Then Throw New InvalidOperationException("Machi-Chara did not start.")
-                SendAppLaunch(Path.GetFileName(CFDFile))
+                SendAppLaunch(Path.GetFileName(CFDFile), "machichara")
 
             Catch ex As Exception
                 logger.Logger.LogError($"[Machi-Chara] Failed to launch: {ex}")
@@ -2141,7 +2144,7 @@ Namespace My.Managers
                 ' Start the process
                 Dim launchedProcess As Process = Process.Start(processInfo)
                 If launchedProcess Is Nothing Then Throw New InvalidOperationException("Chara-Den did not start.")
-                SendAppLaunch(Path.GetFileName(AFDFile))
+                SendAppLaunch(Path.GetFileName(AFDFile), "charaden")
 
             Catch ex As Exception
                 MessageBox.Show($"Failed to launch the command: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)

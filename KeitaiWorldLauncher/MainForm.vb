@@ -2396,16 +2396,16 @@ Public Class MainForm
                         utilManager.LaunchCustomDOJAGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM)
                     ElseIf lowerDojaPath.Contains("opendoja") Then
                         Logger.LogInfo("Launching game using opendoja emulator.")
-                        utilManager.LaunchCustom_OpenDojaGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_OpenDojaGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM, "doja")
                     ElseIf lowerDojaPath.Contains("squirreljme") Then
                         Logger.LogInfo("Launching game using SJME emulator.")
                         utilManager.LaunchCustomDOJA_SJMEGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM)
                     ElseIf lowerDojaPath.Contains("kemnnx64") Then
                         Logger.LogInfo("Launching game using KEmulator emulator.")
-                        utilManager.LaunchCustom_KEmulatorGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_KEmulatorGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM, "doja")
                     ElseIf lowerDojaPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
-                        utilManager.LaunchCustom_FreeJ2MEGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_FreeJ2MEGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM, "doja")
                     End If
                     Logger.LogInfo($"Launched with: DojaPath={DOJApath}, DojaEXE={DOJAEXE}, GamePath={CurrentSelectedGameJAM}")
 
@@ -2416,20 +2416,20 @@ Public Class MainForm
                         utilManager.LaunchCustomSTARGameCommand(STARpath, STAREXE, CurrentSelectedGameJAM)
                     ElseIf lowerStarPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
-                        utilManager.LaunchCustom_FreeJ2MEGameCommand(STARpath, STAREXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_FreeJ2MEGameCommand(STARpath, STAREXE, CurrentSelectedGameJAM, "star")
                     ElseIf lowerStarPath.Contains("opendoja") Then
                         Logger.LogInfo("Launching game using opendoja emulator.")
-                        utilManager.LaunchCustom_OpenDojaGameCommand(STARpath, STAREXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_OpenDojaGameCommand(STARpath, STAREXE, CurrentSelectedGameJAM, "star")
                     End If
                     Logger.LogInfo($"Launched with: StarPath={STARpath}, StarEXE={STAREXE}, GamePath={CurrentSelectedGameJAM}")
 
                 Case "jsky"
                     If selectedJSKYSDK.StartsWith("kemnnx64", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching game using Kemulator emulator.")
-                        utilManager.LaunchCustom_KEmulatorGameCommand(JSKYpath, JSKYEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_KEmulatorGameCommand(JSKYpath, JSKYEXE, CurrentSelectedGameJAM, "jsky")
                     ElseIf selectedJSKYSDK.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching game using remexa emulator.")
-                        utilManager.LaunchCustom_REMEXAGameCommand(JSKYpath, JSKYEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_REMEXAGameCommand(JSKYpath, JSKYEXE, CurrentSelectedGameJAM, "jsky")
                     End If
                     Logger.LogInfo($"Launched with: JSKYPath={JSKYpath}, JSKYEXE={JSKYEXE}, GamePath={CurrentSelectedGameJAM}")
 
@@ -2437,10 +2437,10 @@ Public Class MainForm
                     Dim lowerVODAFONEPath = VODAFONEpath.ToLowerInvariant()
                     If lowerVODAFONEPath.Contains("kemnnx64") Then
                         Logger.LogInfo("Launching game using KEMULATOR emulator.")
-                        utilManager.LaunchCustom_KEmulatorGameCommand(VODAFONEpath, VODAFONEEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_KEmulatorGameCommand(VODAFONEpath, VODAFONEEXE, CurrentSelectedGameJAM, "vodafone")
                     ElseIf lowerVODAFONEPath.Contains("remexa") Then
                         Logger.LogInfo("Launching game using ReMEXA emulator.")
-                        utilManager.LaunchCustom_REMEXAGameCommand(VODAFONEpath, VODAFONEEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_REMEXAGameCommand(VODAFONEpath, VODAFONEEXE, CurrentSelectedGameJAM, "vodafone")
                     End If
                     Logger.LogInfo($"Launched with: VODAFONEPath={VODAFONEpath}, VODAFONEEXE={VODAFONEEXE}, GamePath={CurrentSelectedGameJAM}")
 
@@ -2448,13 +2448,13 @@ Public Class MainForm
                     Dim lowerSOFTBANKPath = SOFTBANKpath.ToLowerInvariant()
                     If lowerSOFTBANKPath.Contains("kemnnx64") Then
                         Logger.LogInfo("Launching game using KEMULATOR emulator.")
-                        utilManager.LaunchCustom_KEmulatorGameCommand(SOFTBANKpath, SOFTBANKEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_KEmulatorGameCommand(SOFTBANKpath, SOFTBANKEXE, CurrentSelectedGameJAM, "softbank")
                     ElseIf lowerSOFTBANKPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
-                        utilManager.LaunchCustom_FreeJ2MEGameCommand(SOFTBANKpath, SOFTBANKEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_FreeJ2MEGameCommand(SOFTBANKpath, SOFTBANKEXE, CurrentSelectedGameJAM, "softbank")
                     ElseIf lowerSOFTBANKPath.Contains("remexa") Then
                         Logger.LogInfo("Launching game using remexa emulator.")
-                        utilManager.LaunchCustom_REMEXAGameCommand(SOFTBANKpath, SOFTBANKEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_REMEXAGameCommand(SOFTBANKpath, SOFTBANKEXE, CurrentSelectedGameJAM, "softbank")
                     End If
                     Logger.LogInfo($"Launched with: SOFTBANKPath={SOFTBANKpath}, SOFTBANKEXE={SOFTBANKEXE}, GamePath={CurrentSelectedGameJAM}")
 
@@ -2462,13 +2462,13 @@ Public Class MainForm
                     Dim lowerAIREDGEPath = AIREDGEpath.ToLowerInvariant()
                     If lowerAIREDGEPath.Contains("kemnnx64") Then
                         Logger.LogInfo("Launching game using KEMULATOR emulator.")
-                        utilManager.LaunchCustom_KEmulatorGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_KEmulatorGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM, "airedge")
                     ElseIf lowerAIREDGEPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
-                        utilManager.LaunchCustom_FreeJ2MEGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_FreeJ2MEGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM, "airedge")
                     ElseIf selectedAIREDGESDK.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching AirEdge game using ReMEXA emulator.")
-                        utilManager.LaunchCustom_REMEXAGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_REMEXAGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM, "airedge")
                     End If
                     Logger.LogInfo($"Launched with: AIREDGEPath={AIREDGEpath}, AIREDGEEXE={AIREDGEEXE}, GamePath={CurrentSelectedGameJAM}")
 
@@ -2476,10 +2476,10 @@ Public Class MainForm
                     Dim lowerEZPLUSPath = EZWEBEZPLUSpath.ToLowerInvariant()
                     If lowerEZPLUSPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
-                        utilManager.LaunchCustom_FreeJ2MEGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_FreeJ2MEGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM, "ezplus")
                     ElseIf selectedEZWEBEZPLUSSSDK.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching EZplus game using ReMEXA emulator.")
-                        utilManager.LaunchCustom_REMEXAGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM)
+                        utilManager.LaunchCustom_REMEXAGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM, "ezplus")
                     End If
                     Logger.LogInfo($"Launched with: EZWEBEZPLUSpath={EZWEBEZPLUSpath}, EZWEBEZPLUSEXE={EZWEBEZPLUSEXE}, GamePath={CurrentSelectedGameJAM}")
 
