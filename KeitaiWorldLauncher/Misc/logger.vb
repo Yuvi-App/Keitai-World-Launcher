@@ -21,6 +21,10 @@ Namespace My.logger
             LogInfo($"[Startup] OS={RuntimeInformation.OSDescription}; Runtime={RuntimeInformation.FrameworkDescription}; Architecture={RuntimeInformation.ProcessArchitecture}; PID={Environment.ProcessId}")
         End Sub
 
+        Public Shared Sub LogShutdownSession(closeTime As DateTimeOffset)
+            LogInfo($"[Shutdown] CloseTime={closeTime:O}; Session={SessionId}")
+        End Sub
+
         ' Method to log general messages
         Public Shared Sub LogInfo(message As String)
             Log("INFO", message)

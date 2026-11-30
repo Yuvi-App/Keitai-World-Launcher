@@ -22,6 +22,10 @@
     ' End Sub
 
     Partial Friend Class MyApplication
+        Private Sub MyApplication_Shutdown(sender As Object, e As EventArgs) Handles Me.Shutdown
+            logger.Logger.LogShutdownSession(DateTimeOffset.Now)
+        End Sub
+
         Private Sub MyApplication_ApplyApplicationDefaults(sender As Object, e As Microsoft.VisualBasic.ApplicationServices.ApplyApplicationDefaultsEventArgs) Handles Me.ApplyApplicationDefaults
             ' Prevent Windows bitmap scaling on every monitor. FixedLayout forms
             ' retain the designer's pixel sizes and cancel WinForms DPI resizing.
