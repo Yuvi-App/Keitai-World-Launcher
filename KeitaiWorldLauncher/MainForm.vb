@@ -46,6 +46,7 @@ Public Class MainForm
     Private _isProgrammaticVariantSelection As Boolean = False
     Private _variantListGame As Game = Nothing
     Public Shared UsingJDK1_8 As Boolean = False
+    Private java8Available As Boolean = False
     Private WithEvents searchDebounceTimer As New Timer With {.Interval = 400}
 
     'Directory Var
@@ -233,14 +234,18 @@ Public Class MainForm
             Return
         End If
 
-        'We need to check for java every run, since these get used for all emu's
-        Dim javaReady = Await UtilManager.EnsureJava1_8IsConfiguredAsync()
+        'Java 8 is  optional and if found enables SDK Doja and Star Emu
+        Try
+            java8Available = Await UtilManager.EnsureJava1_8IsConfiguredAsync()
+        Catch ex As Exception
+            Logger.LogWarning($"Java 8 could not be configured; hiding the original DoJa and Star SDKs: {ex.Message}")
+        End Try
         Dim java24Ready = Await UtilManager.EnsureJava24PlusIsConfiguredAsync(SplashScreen)
-        If Not javaReady OrElse Not java24Ready Then
+        If Not java24Ready Then
             MainForm.QuitApplication()
             Return
         End If
-        Logger.LogInfo($"Using JDK: {UsingJDK1_8}, Java 24+: {java24Ready}")
+        Logger.LogInfo($"Java 8 available: {java8Available}, Using JDK: {UsingJDK1_8}, Java 24+: {java24Ready}")
 
         'Needs Internet If none we skip and use local file
         Logger.LogInfo("Checking internet connectivity...")
@@ -396,10 +401,17 @@ Public Class MainForm
             Return
         End If
 
+        Dim dojaDefault = GetConfiguredDefaultSdk(DefaultDOJASDK, "OpenDoja")
+        Dim starDefault = GetConfiguredDefaultSdk(DefaultSTARSDK, "OpenDoja")
+        If Not java8Available Then
+            If dojaDefault.StartsWith("idkdoja", StringComparison.OrdinalIgnoreCase) Then dojaDefault = "OpenDoja"
+            If starDefault.StartsWith("idkstar", StringComparison.OrdinalIgnoreCase) Then starDefault = "OpenDoja"
+        End If
+
         ' SDK configuration: (ComboBox, DefaultValue, Prefixes)
         Dim sdkMappings As New List(Of (Combo As ComboBox, DefaultSdk As String, Prefixes As String())) From {
-        (cbxDojaSDK, GetConfiguredDefaultSdk(DefaultDOJASDK, "OpenDoja"), {"idkdoja5.1", "squirreljme", "kemnnx64", "freej2me", "opendoja"}),
-        (cbxStarSDK, GetConfiguredDefaultSdk(DefaultSTARSDK, "OpenDoja"), {"idkstar2.0", "freej2me", "opendoja"}),
+        (cbxDojaSDK, dojaDefault, {"idkdoja5.1", "squirreljme", "kemnnx64", "freej2me", "opendoja"}),
+        (cbxStarSDK, starDefault, {"idkstar2.0", "freej2me", "opendoja"}),
         (cbxJSKYSDK, GetConfiguredDefaultSdk(DefaultJSKYSDK, "ReMEXA"), {"kemnnx64", "remexa"}),
         (cbxSoftbankSDK, GetConfiguredDefaultSdk(DefaultSOFTBANKSDK, "ReMEXA"), {"kemnnx64", "freej2me", "remexa"}),
         (cbxVodafoneSDK, GetConfiguredDefaultSdk(DefaultVODAFONESDK, "ReMEXA"), {"kemnnx64", "remexa"}),
@@ -425,6 +437,9 @@ Public Class MainForm
         ' Process each folder and populate combo boxes
         For Each sdkPath In sdkFolders
             Dim folderName As String = Path.GetFileName(sdkPath)
+            If Not java8Available AndAlso
+               (folderName.StartsWith("idkdoja", StringComparison.OrdinalIgnoreCase) OrElse
+                folderName.StartsWith("idkstar", StringComparison.OrdinalIgnoreCase)) Then Continue For
 
             For Each mapping In sdkMappings
                 If mapping.Prefixes.Any(Function(p) folderName.StartsWith(p, StringComparison.OrdinalIgnoreCase)) Then

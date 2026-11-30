@@ -87,15 +87,6 @@ Namespace My.Managers
                 Return False
             End If
 
-            ' Check for Java 1.8
-            My.logger.Logger.LogInfo("Checking for Java 8")
-            If Not Await EnsureJava1_8IsConfiguredAsync() Then
-                MessageBox.Show(owner:=SplashScreen, "Missing JAVA 8 (JDK8u152)... Download is required")
-                My.logger.Logger.LogInfo("Missing JAVA 8")
-                MainForm.QuitApplication()
-                Return False
-            End If
-
             ' Check for Java 24+
             My.logger.Logger.LogInfo("Checking for Java 24+")
             If Not Await EnsureJava24PlusIsConfiguredAsync(SplashScreen) Then
@@ -125,24 +116,8 @@ Namespace My.Managers
             Return True
         End Function
         Public Shared Async Function EnsureJava1_8IsConfiguredAsync() As Task(Of Boolean)
-            ' Step 0: Check for problematic Java 1.4 installation
-            Dim java14Keys As String() = {
-        "SOFTWARE\JavaSoft\Java Runtime Environment\1.4",
-        "SOFTWARE\WOW6432Node\JavaSoft\Java Runtime Environment\1.4"
-    }
-
-            For Each regPath In java14Keys
-                Using key As RegistryKey = Registry.LocalMachine.OpenSubKey(regPath)
-                    If key IsNot Nothing Then
-                        My.logger.Logger.LogWarning("Detected incompatible Java 1.4 installation.")
-                        MessageBox.Show(owner:=SplashScreen,
-                    "Java 1.4 is installed on this system, which is incompatible with Keitai World Launcher. We recommend you uninstall it and reinstall Java 1.8.",
-                    "Java Compatibility Issue",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
-                    End If
-                End Using
-            Next
+            MainForm.Java1_8BinFolderPath = Nothing
+            MainForm.UsingJDK1_8 = False
 
             ' Step 1: Locate JDK 1.8 first
             Dim jdkPath As String = Await Task.Run(Function()
@@ -155,7 +130,7 @@ Namespace My.Managers
                                                            Using key As RegistryKey = Registry.LocalMachine.OpenSubKey(regPath)
                                                                If key IsNot Nothing Then
                                                                    Dim javaHome = key.GetValue("JavaHome")
-                                                                   If javaHome IsNot Nothing Then
+                                                                   If javaHome IsNot Nothing AndAlso File.Exists(Path.Combine(javaHome.ToString(), "bin", "java.exe")) Then
                                                                        Return javaHome.ToString()
                                                                    End If
                                                                End If
@@ -183,7 +158,7 @@ Namespace My.Managers
                                                                Using key As RegistryKey = Registry.LocalMachine.OpenSubKey(regPath)
                                                                    If key IsNot Nothing Then
                                                                        Dim javaHome = key.GetValue("JavaHome")
-                                                                       If javaHome IsNot Nothing Then
+                                                                       If javaHome IsNot Nothing AndAlso File.Exists(Path.Combine(javaHome.ToString(), "bin", "java.exe")) Then
                                                                            Return javaHome.ToString()
                                                                        End If
                                                                    End If
@@ -194,47 +169,13 @@ Namespace My.Managers
                                                        End Function)
 
                 If String.IsNullOrEmpty(jrePath) Then
-                    Dim result = MessageBox.Show(
-                        owner:=SplashScreen,
-                        text:="Missing Java 8 (JDK or JRE v1.8). A Java 8 installation is required." & Environment.NewLine &
-                              "JDK 8u152 x86 is recommended." & Environment.NewLine & Environment.NewLine &
-                              "Click OK to open the download page now.",
-                        caption:="Java 8 Required",
-                        buttons:=MessageBoxButtons.OKCancel,
-                        icon:=MessageBoxIcon.Error
-                    )
-
-                    My.logger.Logger.LogInfo("Missing Java 8 (JDK and JRE v1.8)")
-
-                    If result = DialogResult.OK Then
-                        Await OpenURLAsync("https://archive.org/download/Java-Archive/Java%20SE%208%20%288u202%20and%20earlier%29/8u152/JDK/jdk-8u152-windows-i586.exe")
-                        My.logger.Logger.LogInfo("User chose to open Java 8 download URL.")
-                    Else
-                        My.logger.Logger.LogInfo("User cancelled Java 8 download prompt.")
-                    End If
-
+                    My.logger.Logger.LogInfo("Java 8 not detected. The original DoJa and Star SDKs will be hidden.")
                     Return False
                 End If
 
                 MainForm.UsingJDK1_8 = False
                 javaPath = jrePath
                 My.logger.Logger.LogWarning("JDK 1.8 not found. Falling back to JRE 1.8.")
-                Dim jdkResult = MessageBox.Show(
-                    owner:=SplashScreen,
-                    text:="Java Development Kit (JDK) 1.8 was not found." & Environment.NewLine &
-                          "STAR features will be unavailable until it is installed." & Environment.NewLine & Environment.NewLine &
-                          "Click OK to open the JDK 8 download page.",
-                    caption:="JDK 1.8 Not Detected",
-                    buttons:=MessageBoxButtons.OKCancel,
-                    icon:=MessageBoxIcon.Information
-                )
-
-                If jdkResult = DialogResult.OK Then
-                    Await OpenURLAsync("https://archive.org/download/Java-Archive/Java%20SE%208%20%288u202%20and%20earlier%29/8u152/JDK/jdk-8u152-windows-i586.exe")
-                    My.logger.Logger.LogInfo("User chose to download JDK 1.8.")
-                Else
-                    My.logger.Logger.LogInfo("User skipped JDK 1.8 download.")
-                End If
             End If
 
             ' Step 2: Set Java Bin Path
@@ -267,11 +208,7 @@ Namespace My.Managers
                 My.logger.Logger.LogInfo("Checking for JRE CurrentVersion regKey 1.8")
 
                 If currentVersion <> "1.8" Then
-                    MessageBox.Show(owner:=SplashScreen,
-                            "Java Runtime CurrentVersion registry key must be set to 1.8. Please rerun the app as Administrator.",
-                            "Java Registry Error",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Error)
+                    My.logger.Logger.LogWarning("Java 8 registry configuration is unavailable. The original DoJa and Star SDKs will be hidden.")
                     Return False
                 End If
             End Using
