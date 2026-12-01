@@ -2264,6 +2264,36 @@ Public Class MainForm
     End Sub
 
     'Launch Apps Buttons
+    Private Function TryGetSelectedGameSdk(emulator As String, ByRef selectedSdk As String, ByRef validationError As String) As Boolean
+        Dim sdkComboBoxes As New Dictionary(Of String, ComboBox)(StringComparer.OrdinalIgnoreCase) From {
+            {"Doja", cbxDojaSDK},
+            {"Star", cbxStarSDK},
+            {"JSKY", cbxJSKYSDK},
+            {"SOFTBANK", cbxSoftbankSDK},
+            {"AIREDGE", cbxAirEdgeSDK},
+            {"VODAFONE", cbxVodafoneSDK},
+            {"EZPLUS", cbxEZWebEZPlusSDK},
+            {"FLASH", cbxFlashSDK}
+        }
+
+        selectedSdk = Nothing
+        validationError = Nothing
+        Dim sdkSelector As ComboBox = Nothing
+        If Not sdkComboBoxes.TryGetValue(If(emulator, String.Empty), sdkSelector) Then
+            validationError = "Unknown emulator type detected. Cannot launch the game."
+            Return False
+        End If
+
+        ' Only read the selection required by the detected platform.
+        selectedSdk = sdkSelector.SelectedItem?.ToString()
+        If String.IsNullOrWhiteSpace(selectedSdk) Then
+            validationError = $"Please select a {emulator} SDK before launching."
+            Return False
+        End If
+
+        Return True
+    End Function
+
     Private Async Sub btnLaunchGame_Click(sender As Object, e As EventArgs) Handles btnLaunchGame.Click, cmsGameLV_Launch.Click
         If ListViewGames.SelectedItems.Count > 1 Then
             ShowMultipleGamesSelected()
@@ -2304,51 +2334,6 @@ Public Class MainForm
                 Return
             End If
 
-            ' Ensure CBX SDKs are selected
-            ' Define a dictionary to hold the selected SDKs and their keys
-            Dim sdkComboBoxes As New Dictionary(Of ComboBox, String) From {
-                {cbxDojaSDK, "Doja"},
-                {cbxStarSDK, "Star"},
-                {cbxJSKYSDK, "JSKY"},
-                {cbxSoftbankSDK, "SOFTBANK"},
-                {cbxAirEdgeSDK, "AIREDGE"},
-                {cbxVodafoneSDK, "VODAFONE"},
-                {cbxEZWebEZPlusSDK, "EZPLUS"},
-                {cbxFlashSDK, "FLASH"}
-            }
-
-            ' Validate and collect selected SDKs
-            Dim selectedSDKs As New Dictionary(Of String, String)
-            For Each kvp In sdkComboBoxes
-                Dim comboBox = kvp.Key
-                Dim sdkName = kvp.Value
-                Dim selectedCBXItem = comboBox.SelectedItem
-
-                ' Skip validation for Vodafone
-                If sdkName = "VODAFONE" AndAlso selectedCBXItem Is Nothing Then
-                    Logger.LogInfo("Vodafone SDK not selected; continuing without it.")
-                    Continue For
-                End If
-                ' Validate required SDKs
-                If selectedCBXItem Is Nothing Then
-                    Logger.LogWarning($"Launch failed: No {sdkName} SDK selected.")
-                    MessageBox.Show($"Please select a {sdkName} SDK before launching.")
-                    Return
-                End If
-                selectedSDKs(sdkName) = selectedCBXItem.ToString()
-                'Logger.LogInfo($"Selected {sdkName} SDK: {selectedCBXItem}")
-            Next
-
-            ' Access the selected SDKs (Vodafone may be missing)
-            Dim selectedDojaSDK = selectedSDKs("Doja")
-            Dim selectedStarSDK = selectedSDKs("Star")
-            Dim selectedAIREDGESDK = selectedSDKs("AIREDGE")
-            Dim selectedJSKYSDK = selectedSDKs("JSKY")
-            Dim selectedSOFTBANKSDK = selectedSDKs("SOFTBANK")
-            Dim selectedFlashSDK = selectedSDKs("FLASH")
-            Dim selectedVODAFONESDK As String = selectedSDKs.GetValueOrDefault("VODAFONE", "")
-            Dim selectedEZWEBEZPLUSSSDK As String = selectedSDKs("EZPLUS")
-
             ' Verify the game is downloaded
             If Not Await VerifyGameDownloadedAsync() Then
                 Logger.LogWarning("Game launch aborted: Game not downloaded.")
@@ -2382,6 +2367,14 @@ Public Class MainForm
             End If
             Logger.LogInfo($"Detected emulator type: {CorrectedEmulator}")
 
+            Dim selectedSdk As String = Nothing
+            Dim sdkValidationError As String = Nothing
+            If Not TryGetSelectedGameSdk(CorrectedEmulator, selectedSdk, sdkValidationError) Then
+                Logger.LogWarning($"Launch failed for emulator '{CorrectedEmulator}': {sdkValidationError}")
+                MessageBox.Show(sdkValidationError)
+                Return
+            End If
+
             ' Start Launching Game
             Dim launchMessage = $"Opening '{selectedGameTitle}'."
             Dim selectedVariant = currentGamePaths?.ResolvedVariant
@@ -2397,7 +2390,7 @@ Public Class MainForm
                 Case "doja"
                     Dim lowerDojaPath = DOJApath.ToLowerInvariant()
 
-                    If selectedDojaSDK.StartsWith("idkdoja5.1", StringComparison.OrdinalIgnoreCase) Then
+                    If selectedSdk.StartsWith("idkdoja5.1", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching game using DOJA emulator.")
                         utilManager.LaunchCustomDOJAGameCommand(DOJApath, DOJAEXE, CurrentSelectedGameJAM)
                     ElseIf lowerDojaPath.Contains("opendoja") Then
@@ -2417,7 +2410,7 @@ Public Class MainForm
 
                 Case "star"
                     Dim lowerStarPath = STARpath.ToLowerInvariant()
-                    If selectedStarSDK.StartsWith("idkstar2.0", StringComparison.OrdinalIgnoreCase) Then
+                    If selectedSdk.StartsWith("idkstar2.0", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching game using STAR emulator.")
                         utilManager.LaunchCustomSTARGameCommand(STARpath, STAREXE, CurrentSelectedGameJAM)
                     ElseIf lowerStarPath.Contains("freej2me") Then
@@ -2430,10 +2423,10 @@ Public Class MainForm
                     Logger.LogInfo($"Launched with: StarPath={STARpath}, StarEXE={STAREXE}, GamePath={CurrentSelectedGameJAM}")
 
                 Case "jsky"
-                    If selectedJSKYSDK.StartsWith("kemnnx64", StringComparison.OrdinalIgnoreCase) Then
+                    If selectedSdk.StartsWith("kemnnx64", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching game using Kemulator emulator.")
                         utilManager.LaunchCustom_KEmulatorGameCommand(JSKYpath, JSKYEXE, CurrentSelectedGameJAM, "jsky")
-                    ElseIf selectedJSKYSDK.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
+                    ElseIf selectedSdk.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching game using remexa emulator.")
                         utilManager.LaunchCustom_REMEXAGameCommand(JSKYpath, JSKYEXE, CurrentSelectedGameJAM, "jsky")
                     End If
@@ -2472,7 +2465,7 @@ Public Class MainForm
                     ElseIf lowerAIREDGEPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
                         utilManager.LaunchCustom_FreeJ2MEGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM, "airedge")
-                    ElseIf selectedAIREDGESDK.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
+                    ElseIf selectedSdk.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching AirEdge game using ReMEXA emulator.")
                         utilManager.LaunchCustom_REMEXAGameCommand(AIREDGEpath, AIREDGEEXE, CurrentSelectedGameJAM, "airedge")
                     End If
@@ -2483,7 +2476,7 @@ Public Class MainForm
                     If lowerEZPLUSPath.Contains("freej2me") Then
                         Logger.LogInfo("Launching game using FreeJ2ME emulator.")
                         utilManager.LaunchCustom_FreeJ2MEGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM, "ezplus")
-                    ElseIf selectedEZWEBEZPLUSSSDK.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
+                    ElseIf selectedSdk.StartsWith("remexa", StringComparison.OrdinalIgnoreCase) Then
                         Logger.LogInfo("Launching EZplus game using ReMEXA emulator.")
                         utilManager.LaunchCustom_REMEXAGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM, "ezplus")
                     End If
