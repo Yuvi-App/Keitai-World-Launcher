@@ -1,8 +1,29 @@
 ﻿Imports System.IO
+Imports System.Text.RegularExpressions
 
 Namespace My.Managers
     Public Class SaveDataManager
         Private Shared ReadOnly BackupFolder As String = "data\sp_backups"
+
+        Public Shared Function GetRestoreDestinationPath(gameFolder As String, backupRelativePath As String) As String
+            ' Keep the original filename, extension, and any variant subfolders.
+            Dim originalFileName = Regex.Replace(
+                Path.GetFileName(backupRelativePath),
+                "\A(.+)_[0-9]{8}_[0-9]{6}(\.(?:sp|rms))\z",
+                "$1$2",
+                RegexOptions.IgnoreCase Or RegexOptions.CultureInvariant)
+
+            Return Path.Combine(gameFolder, Path.GetDirectoryName(backupRelativePath), originalFileName)
+        End Function
+
+        Public Shared Async Function RestoreSaveAsync(backupPath As String, destinationPath As String) As Task
+            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath))
+            Using sourceStream As FileStream = File.Open(backupPath, FileMode.Open, FileAccess.Read, FileShare.Read)
+                Using destinationStream As FileStream = File.Create(destinationPath)
+                    Await sourceStream.CopyToAsync(destinationStream)
+                End Using
+            End Using
+        End Function
 
         ''' <summary>
         ''' Backs up the file for the given game to the backup folder.

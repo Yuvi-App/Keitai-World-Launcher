@@ -1,4 +1,5 @@
 ﻿Imports System.IO
+Imports KeitaiWorldLauncher.My.Managers
 Imports ReaLTaiizor.Child.Material
 Imports ReaLTaiizor.Controls
 
@@ -173,33 +174,16 @@ Public Class SaveDataManagerForm
             Exit Sub
         End If
 
-        ' Figure out target folder (based on relative path)
-        Dim relativeFolder = Path.GetDirectoryName(selectedBackupRelativePath)
-
-        ' Get the file extension of the backup (.sp or .rms)
-        Dim backupExtension As String = Path.GetExtension(fullBackupFilePath)
-
-        ' Build destination full path: [GameFolder]\[relativeFolder]\[GameFolderName].[ext]
-        Dim destinationFolder As String = Path.Combine(fullGameFolderPath, relativeFolder)
-        Dim destinationFileName As String = Path.GetFileName(selectedBackupRelativePath)
-        Dim destinationFullPath As String = Path.Combine(destinationFolder, destinationFileName)
+        Dim destinationFullPath = SaveDataManager.GetRestoreDestinationPath(fullGameFolderPath, selectedBackupRelativePath)
+        Dim destinationFileName = Path.GetRelativePath(fullGameFolderPath, destinationFullPath)
 
         ' Confirm with the user
         Dim result = MessageBox.Show($"Are you sure you want to restore and overwrite: {destinationFileName}?", "Confirm Restore", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
 
         If result = DialogResult.Yes Then
             Try
-                ' Ensure target folder exists (in case something weird happens)
-                If Not Directory.Exists(destinationFolder) Then
-                    Directory.CreateDirectory(destinationFolder)
-                End If
-
                 ' Perform the restore (overwrite the original)
-                Using sourceStream As FileStream = File.Open(fullBackupFilePath, FileMode.Open, FileAccess.Read, FileShare.Read)
-                    Using destinationStream As FileStream = File.Create(destinationFullPath)
-                        Await sourceStream.CopyToAsync(destinationStream)
-                    End Using
-                End Using
+                Await SaveDataManager.RestoreSaveAsync(fullBackupFilePath, destinationFullPath)
 
                 NotificationManager.ShowSuccess(Me, "Restore complete", "The selected save backup was restored successfully.")
 
