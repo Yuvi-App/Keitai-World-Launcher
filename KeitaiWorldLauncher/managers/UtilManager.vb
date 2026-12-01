@@ -19,6 +19,7 @@ Namespace My.Managers
     Public Class UtilManager
         Private Shared LaunchOverlay As Panel = Nothing
         Private Shared LaunchOverlayLabel As Label = Nothing
+        Private Const EmulatorInputIdleTimeoutMs As Integer = 2000
         Private Const Java24DownloadUrl As String = "https://adoptium.net/temurin/releases/"
         Dim gameManager As New GameManager()
         Private Shared _appliEditWarningShown As Boolean = False
@@ -2314,29 +2315,30 @@ Namespace My.Managers
 
             For attempt = 1 To 2
                 Try
-                    Dim process As Process = Process.Start(startInfo)
-                    Await Task.Delay(initialDelayMs)
-
-                    If process Is Nothing Then
-                        logger.Logger.LogError($"[LaunchHelper] Attempt {attempt} Failed to start process.")
-                        Continue For
-                    End If
-
+                    Dim process As New Process With {.StartInfo = startInfo}
                     If captureOutput Then
-                        Try
-                            process.WaitForInputIdle()
-                        Catch ex As Exception
-                            ' Some apps don't support WaitForInputIdle
-                        End Try
                         AddHandler process.OutputDataReceived, Sub(sender, e)
                                                                    If e.Data IsNot Nothing Then logger.Logger.LogInfo($"[{processNameToCheck.ToUpper()} STDOUT] {e.Data}")
                                                                End Sub
                         AddHandler process.ErrorDataReceived, Sub(sender, e)
                                                                   If e.Data IsNot Nothing Then logger.Logger.LogError($"[{processNameToCheck.ToUpper()} STDERR] {e.Data}")
                                                               End Sub
+                    End If
+
+                    If Not process.Start() Then
+                        process.Dispose()
+                        logger.Logger.LogError($"[LaunchHelper] Attempt {attempt} Failed to start process.")
+                        Continue For
+                    End If
+
+                    ' Drain both pipes before any startup delay or readiness wait.
+                    If captureOutput Then
                         process.BeginOutputReadLine()
                         process.BeginErrorReadLine()
                     End If
+
+                    Await Task.Delay(initialDelayMs)
+                    If captureOutput Then Await WaitForEmulatorInputIdleAsync(process)
 
                     logger.Logger.LogInfo($"[LaunchHelper] Waiting for {processNameToCheck} to become ready...")
 
@@ -2361,7 +2363,7 @@ Namespace My.Managers
                     Try
                         If Not process.HasExited Then
                             process.Kill()
-                            process.WaitForExit(2000)
+                            Await Task.Run(Function() process.WaitForExit(2000))
                         End If
                     Catch
                         ' Already exited
@@ -2385,6 +2387,22 @@ Namespace My.Managers
             UtilManager.HideLaunchOverlay()
             Return False
         End Function
+
+        Private Shared Function WaitForEmulatorInputIdleAsync(process As Process) As Task
+            Return Task.Run(
+                Sub()
+                    Try
+                        If Not process.WaitForInputIdle(EmulatorInputIdleTimeoutMs) Then
+                            logger.Logger.LogWarning("[LaunchHelper] Input-idle wait timed out; continuing with the window readiness check.")
+                        End If
+                    Catch ex As InvalidOperationException
+                        ' Console processes and wrappers that already exited have no input-idle state.
+                    Catch ex As Win32Exception
+                        logger.Logger.LogWarning($"[LaunchHelper] Input-idle check unavailable: {ex.Message}")
+                    End Try
+                End Sub)
+        End Function
+
         Public Shared Sub ShowLaunchOverlay(parentForm As Form, Text As String)
             If LaunchOverlay Is Nothing Then
                 LaunchOverlay = New Panel With {
