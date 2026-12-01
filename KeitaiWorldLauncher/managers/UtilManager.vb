@@ -2753,16 +2753,25 @@ Namespace My.Managers
             ' Rewrite network URLs
             If modifyUrls Then
                 Dim domainMap = GetNetworkDomainMap()
-                Dim urlRegex As New Regex("(https?://)([^/]+)", RegexOptions.IgnoreCase Or RegexOptions.Compiled)
+                Dim urlRegex As New Regex("(https?://)([^/\\\s?#""'<>]+)", RegexOptions.IgnoreCase Or RegexOptions.Compiled)
 
                 For i = 0 To lines.Count - 1
                     If urlRegex.IsMatch(lines(i)) Then
                         Dim original = lines(i)
                         lines(i) = urlRegex.Replace(lines(i), Function(m)
-                                                                  Dim host = m.Groups(2).Value
+                                                                  Dim url As Uri = Nothing
+                                                                  If Not Uri.TryCreate(m.Value, UriKind.Absolute, url) Then Return m.Value
+                                                                  Dim host = url.Host.TrimEnd("."c)
                                                                   For Each kvp In domainMap
-                                                                      If host.EndsWith(kvp.Key, StringComparison.OrdinalIgnoreCase) Then
-                                                                          Return m.Groups(1).Value & kvp.Value
+                                                                      Dim domain = If(kvp.Key.StartsWith("*.", StringComparison.Ordinal), kvp.Key.Substring(2), kvp.Key)
+                                                                      If host.Equals(domain, StringComparison.OrdinalIgnoreCase) OrElse
+                                                                         host.EndsWith("." & domain, StringComparison.OrdinalIgnoreCase) Then
+                                                                          ' Replace only the host; keep credentials and any explicit port.
+                                                                          Dim authority = m.Groups(2).Value
+                                                                          Dim hostStart = authority.LastIndexOf("@"c) + 1
+                                                                          Dim portStart = authority.IndexOf(":"c, hostStart)
+                                                                          Dim hostEnd = If(portStart < 0, authority.Length, portStart)
+                                                                          Return m.Groups(1).Value & authority.Substring(0, hostStart) & kvp.Value & authority.Substring(hostEnd)
                                                                       End If
                                                                   Next
                                                                   Return m.Value
