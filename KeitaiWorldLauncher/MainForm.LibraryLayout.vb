@@ -1431,7 +1431,7 @@ Partial Public Class MainForm
         Dim sdkCard = CreateSettingsCard(
             "Default SDKs",
             "These defaults are used when launching apps from the Library.",
-            240,
+            280,
             "full",
             cardContent)
         Dim sdkGrid As New TableLayoutPanel With {
@@ -1440,14 +1440,14 @@ Partial Public Class MainForm
             .Dock = DockStyle.Fill,
             .Margin = New Padding(0),
             .Padding = New Padding(0),
-            .RowCount = 4
+            .RowCount = 5
         }
         sdkGrid.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 19.0F))
         sdkGrid.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 31.0F))
         sdkGrid.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 19.0F))
         sdkGrid.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 31.0F))
-        For row = 0 To 3
-            sdkGrid.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
+        For row = 0 To 4
+            sdkGrid.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
         Next
         AddSdkSettingsField(sdkGrid, 0, 0, "DoJa", cbxDojaSDK)
         AddSdkSettingsField(sdkGrid, 0, 2, "Star", cbxStarSDK)
@@ -1457,6 +1457,7 @@ Partial Public Class MainForm
         AddSdkSettingsField(sdkGrid, 2, 2, "AirEdge", cbxAirEdgeSDK)
         AddSdkSettingsField(sdkGrid, 3, 0, "EZWeb EZPlus", cbxEZWebEZPlusSDK)
         AddSdkSettingsField(sdkGrid, 3, 2, "Flash", cbxFlashSDK)
+        AddSdkSettingsField(sdkGrid, 4, 0, "EZWeb BREW", cbxEZWebBREWSDK)
         cardContent.Controls.Add(sdkGrid)
         flow.Controls.Add(sdkCard)
         ResizeSettingsCards(flow)

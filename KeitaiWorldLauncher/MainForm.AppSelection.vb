@@ -35,7 +35,7 @@ Partial Public Class MainForm
         Dim emulator = "doja"
         If parts.Length > 1 Then
             Select Case parts(1).Trim().ToLowerInvariant()
-                Case "doja", "star", "jsky", "airedge", "vodafone", "softbank", "flash", "ezplus"
+                Case "doja", "star", "jsky", "airedge", "vodafone", "softbank", "flash", "ezplus", "ezwebbrew"
                     emulator = parts(1).Trim().ToLowerInvariant()
             End Select
         End If

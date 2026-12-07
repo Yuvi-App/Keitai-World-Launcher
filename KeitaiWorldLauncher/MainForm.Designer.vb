@@ -158,6 +158,7 @@ Partial Class MainForm
         cbxAudioType = New ComboBox()
         GroupBox4 = New GroupBox()
         cbxEZWebEZPlusSDK = New ComboBox()
+        cbxEZWebBREWSDK = New ComboBox()
         Label15 = New Label()
         cbxSoftbankSDK = New ComboBox()
         Label12 = New Label()
@@ -568,7 +569,7 @@ Partial Class MainForm
         cbxFilterType.DropDownStyle = ComboBoxStyle.DropDownList
         cbxFilterType.FlatStyle = FlatStyle.Flat
         cbxFilterType.FormattingEnabled = True
-        cbxFilterType.Items.AddRange(New Object() {"All", "Favorites", "Installed", "Custom", "Fan-Translations", "Doja", "Star", "JSky", "SoftBank", "AirEdge", "Vodafone", "EZplus", "Flash"})
+        cbxFilterType.Items.AddRange(New Object() {"All", "Favorites", "Installed", "Custom", "Fan-Translations", "Doja", "Star", "JSky", "SoftBank", "AirEdge", "Vodafone", "EZplus", "EZWeb BREW", "Flash"})
         cbxFilterType.Location = New Point(340, 20)
         cbxFilterType.Margin = New Padding(2)
         cbxFilterType.Name = "cbxFilterType"
@@ -1482,6 +1483,7 @@ Partial Class MainForm
         ' 
         ' GroupBox4
         ' 
+        GroupBox4.Controls.Add(cbxEZWebBREWSDK)
         GroupBox4.Controls.Add(cbxEZWebEZPlusSDK)
         GroupBox4.Controls.Add(Label15)
         GroupBox4.Controls.Add(cbxSoftbankSDK)
@@ -1505,7 +1507,16 @@ Partial Class MainForm
         GroupBox4.TabIndex = 15
         GroupBox4.TabStop = False
         GroupBox4.Text = "SDK Configuration"
-        ' 
+        '
+        ' cbxEZWebBREWSDK
+        '
+        cbxEZWebBREWSDK.DropDownStyle = ComboBoxStyle.DropDownList
+        cbxEZWebBREWSDK.FlatStyle = FlatStyle.Flat
+        cbxEZWebBREWSDK.Font = New Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel)
+        cbxEZWebBREWSDK.FormattingEnabled = True
+        cbxEZWebBREWSDK.Name = "cbxEZWebBREWSDK"
+        cbxEZWebBREWSDK.Size = New Size(113, 23)
+        '
         ' cbxEZWebEZPlusSDK
         ' 
         cbxEZWebEZPlusSDK.DropDownStyle = ComboBoxStyle.DropDownList
@@ -1954,6 +1965,7 @@ Partial Class MainForm
     Private WithEvents Label16 As Label
     Friend WithEvents txtCurrentTID As TextBox
     Friend WithEvents cbxEZWebEZPlusSDK As ComboBox
+    Friend WithEvents cbxEZWebBREWSDK As ComboBox
     Friend WithEvents Label15 As Label
     Friend WithEvents tpHomepage As TabPage
     Friend WithEvents GroupBox7 As GroupBox

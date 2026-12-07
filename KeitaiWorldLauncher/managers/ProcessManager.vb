@@ -9,7 +9,7 @@ Namespace My.Managers
         Private Shared ReadOnly _monitorLock As New Object()
 
         Public Shared ReadOnly EmulatorProcessNames As String() = {
-            "doja", "squirreljme", "star", "java", "javaw", "emulator", "flashplayer"
+            "doja", "squirreljme", "star", "java", "javaw", "emulator", "flashplayer", "coldbrew"
         }
 
         Public Shared Sub StartMonitoring(applipath As String)
@@ -129,7 +129,8 @@ Namespace My.Managers
                 {"Star Emulator", {"star", "full"}},
                 {"Java-based runtime", {"java", "javaw"}},
                 {"Vodafone Emulator", {"emulator"}},
-                {"Flashplayer", {"flashplayer"}}
+                {"Flashplayer", {"flashplayer"}},
+                {"Coldbrew", {"coldbrew"}}
             }
 
             Dim currentPid = Process.GetCurrentProcess().Id

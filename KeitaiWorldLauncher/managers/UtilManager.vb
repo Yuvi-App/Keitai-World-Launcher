@@ -754,8 +754,9 @@ Namespace My.Managers
                     gbx.Text = If(String.IsNullOrWhiteSpace(gameTitle), "App details", $"App details — {gameTitle}")
                 End If
 
-                ' SWF files have no metadata to show
-                If JAMFile.EndsWith(".swf", StringComparison.OrdinalIgnoreCase) Then
+                ' These binary formats do not contain editable JAM/JAD metadata.
+                If JAMFile.EndsWith(".swf", StringComparison.OrdinalIgnoreCase) OrElse
+                   JAMFile.EndsWith(".mif", StringComparison.OrdinalIgnoreCase) Then
                     Return
                 End If
 
@@ -1080,7 +1081,8 @@ Namespace My.Managers
                     Directory.CreateDirectory(iconOutputFolder)
                 End If
 
-                If jamFilePath.EndsWith(".swf") Then
+                If jamFilePath.EndsWith(".swf", StringComparison.OrdinalIgnoreCase) OrElse
+                   jamFilePath.EndsWith(".mif", StringComparison.OrdinalIgnoreCase) Then
                     Return
                 End If
 
@@ -2026,6 +2028,63 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
+        Friend Shared Function CreateColdbrewStartInfo(brewPath As String, brewExeLocation As String, gameMif As String) As ProcessStartInfo
+            If String.IsNullOrWhiteSpace(brewPath) OrElse String.IsNullOrWhiteSpace(brewExeLocation) OrElse
+               String.IsNullOrWhiteSpace(gameMif) Then
+                Throw New ArgumentException("The Coldbrew folder, executable, and MIF file are required.")
+            End If
+
+            Dim baseDir = AppDomain.CurrentDomain.BaseDirectory
+            Dim workingDir = Path.GetFullPath(brewPath, baseDir)
+            Dim exePath = Path.GetFullPath(brewExeLocation, baseDir)
+            Dim mifPath = Path.GetFullPath(gameMif, baseDir)
+            If Not Directory.Exists(workingDir) Then
+                Throw New DirectoryNotFoundException($"The Coldbrew folder was not found: {workingDir}")
+            End If
+            If Not File.Exists(exePath) Then
+                Throw New FileNotFoundException("Coldbrew was not found. Check EZWEBEZBREWEXEPath in AppConfig.", exePath)
+            End If
+            If Not String.Equals(Path.GetExtension(mifPath), ".mif", StringComparison.OrdinalIgnoreCase) Then
+                Throw New ArgumentException("EZWeb BREW apps must be launched using a .mif file.")
+            End If
+            If Not File.Exists(mifPath) Then
+                Throw New FileNotFoundException("The BREW app's MIF file was not found.", mifPath)
+            End If
+
+            Dim startInfo As New ProcessStartInfo With {
+                .FileName = exePath,
+                .UseShellExecute = False,
+                .CreateNoWindow = True,
+                .WorkingDirectory = workingDir
+            }
+            ' ArgumentList quotes paths with spaces and Japanese characters correctly.
+            startInfo.ArgumentList.Add(mifPath)
+            Return startInfo
+        End Function
+
+        Public Async Function LaunchCustomBREWGameCommand(brewPath As String, brewExeLocation As String, gameMif As String) As Task
+            Dim startInfo = CreateColdbrewStartInfo(brewPath, brewExeLocation, gameMif)
+            ShowLaunchOverlay(MainForm, "Launching Coldbrew...")
+            Try
+                logger.Logger.LogInfo($"[Launch] Launching Coldbrew: {startInfo.FileName} ""{startInfo.ArgumentList(0)}""")
+                Using launchedProcess = Process.Start(startInfo)
+                    If launchedProcess Is Nothing Then Throw New IOException("Coldbrew could not be started.")
+                    Await Task.Delay(500)
+                    If launchedProcess.HasExited Then
+                        Throw New IOException($"Coldbrew exited during startup (exit code {launchedProcess.ExitCode}).")
+                    End If
+
+                    SendAppLaunch(Path.GetFileName(gameMif), "ezwebbrew")
+                    ProcessManager.StartMonitoring(gameMif)
+                    If MainForm.chkbxEnableController.Checked Then
+                        Await LaunchControllerProfileAMGP()
+                    End If
+                End Using
+            Finally
+                HideLaunchOverlay()
+            End Try
+        End Function
+
         Public Sub LaunchCustomMachiCharaCommand(
             MachiCharaEXE As String,
             MachiCharaDesktopEXE As String,

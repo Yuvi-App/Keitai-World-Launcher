@@ -248,6 +248,10 @@ Partial Public Class MainForm
                     request.JarPath,
                     False)
 
+                If String.Equals(Path.GetExtension(request.JamPath), ".mif", StringComparison.OrdinalIgnoreCase) Then
+                    request.JamPath = GamePathResolver.ResolveBrewMifPath(Path.GetDirectoryName(request.JamPath), Path.GetFileNameWithoutExtension(request.Game.ZIPName))
+                    request.JarPath = request.JamPath
+                End If
                 If Not File.Exists(request.JamPath) OrElse Not File.Exists(request.JarPath) Then
                     Throw New InvalidDataException("The download finished, but the app's launch files are incomplete.")
                 End If

@@ -39,6 +39,10 @@ Namespace My.Managers
 
                     Dim stagedJamPath = GetStagedPath(extractTo, stagingFolder, jamLocation)
                     Dim stagedJarPath = GetStagedPath(extractTo, stagingFolder, jarLocation)
+                    If String.Equals(Path.GetExtension(stagedJamPath), ".mif", StringComparison.OrdinalIgnoreCase) Then
+                        stagedJamPath = GamePathResolver.ResolveBrewMifPath(Path.GetDirectoryName(stagedJamPath), Path.GetFileNameWithoutExtension(game.ZIPName))
+                        stagedJarPath = stagedJamPath
+                    End If
                     If Not File.Exists(stagedJamPath) OrElse Not File.Exists(stagedJarPath) Then
                         Throw New InvalidDataException("The package does not contain the expected launch files.")
                     End If

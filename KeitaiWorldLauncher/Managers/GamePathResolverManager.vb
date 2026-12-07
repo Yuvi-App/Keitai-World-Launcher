@@ -34,6 +34,9 @@ Namespace My.Managers
                 Case "ezplus"
                     ResolveEzPlusPaths(result)
 
+                Case "ezwebbrew"
+                    ResolveBrewPaths(result)
+
                 Case "flash"
                     ResolveFlashPaths(result)
 
@@ -106,6 +109,25 @@ Namespace My.Managers
             paths.JAM = Path.Combine(folder, $"{paths.BaseFileName}.swf")
             paths.JAR = Path.Combine(folder, $"{paths.BaseFileName}.swf")
         End Sub
+        ''' <summary>
+        ''' EZWeb BREW uses an MIF in {GameBase}/[Variant/], often named after a numeric app ID.
+        ''' </summary>
+        Private Sub ResolveBrewPaths(paths As GamePaths)
+            Dim mifPath = ResolveBrewMifPath(GetVariantOrBaseFolder(paths), paths.BaseFileName)
+            ' The shared install checks use JAM/JAR as the required launch files.
+            paths.JAM = mifPath
+            paths.JAR = mifPath
+        End Sub
+        Friend Shared Function ResolveBrewMifPath(appFolder As String, baseFileName As String) As String
+            Dim expectedPath = Path.Combine(appFolder, $"{baseFileName}.mif")
+            If File.Exists(expectedPath) OrElse Not Directory.Exists(appFolder) Then Return expectedPath
+
+            Dim mifFiles = Directory.GetFiles(appFolder, "*.mif", SearchOption.TopDirectoryOnly)
+            If mifFiles.Length = 1 Then Return mifFiles(0)
+
+            ' Leave an unresolved path for install validation if the app is absent or ambiguous.
+            Return expectedPath
+        End Function
         ''' <summary>
         ''' Returns the variant subfolder if a variant is set, otherwise the game base folder.
         ''' Used by emulator types that don't have a /bin/ subdirectory structure.

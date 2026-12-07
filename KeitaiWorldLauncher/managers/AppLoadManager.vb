@@ -34,6 +34,7 @@ Namespace My.Managers
                 MainForm.DefaultVODAFONESDK = cfg("DefaultVODAFONESDK")
                 MainForm.DefaultAIREDGESDK = cfg("DefaultAIREDGESDK")
                 MainForm.DefaultEZWEBEZPLUSSDK = cfg("DefaultEZWEBEZPLUSSDK")
+                MainForm.DefaultEZWEBEZBREWSDK = cfg("DefaultEZWEBEZBREWSDK")
                 MainForm.DefaultFlashSDK = cfg("DefaultFlashSDK")
                 MainForm.DOJApath = cfg("DOJAPath")
                 MainForm.DOJAEXE = cfg("DOJAEXEPath")
@@ -49,6 +50,8 @@ Namespace My.Managers
                 MainForm.VODAFONEEXE = cfg("VODAFONEEXEPath")
                 MainForm.EZWEBEZPLUSpath = cfg("EZWEBEZPLUSpath")
                 MainForm.EZWEBEZPLUSEXE = cfg("EZWEBEZPLUSEXEPath")
+                MainForm.EZWEBEZBREWpath = cfg("EZWEBEZBREWpath")
+                MainForm.EZWEBEZBREWEXE = cfg("EZWEBEZBREWEXEPath")
                 MainForm.AIREDGEpath = cfg("AIREDGEPath")
                 MainForm.AIREDGEEXE = cfg("AIREDGEEXEPath")
                 MainForm.FlashPlayerpath = cfg("FlashPlayerPath")
@@ -216,6 +219,8 @@ Namespace My.Managers
                     Return {"*.jad", "*.jar", "*.jam"} ' some packs still include jam
                 Case "flash"
                     Return {"*.swf", "*.spl"}
+                Case "ezwebbrew"
+                    Return {"*.mif", "*.mod", "*.bar", "*.sig"}
                 Case Else
                     ' Fallback: move/copy nothing specific
                     Return Array.Empty(Of String)()

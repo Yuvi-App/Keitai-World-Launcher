@@ -676,6 +676,8 @@ Public Class UIDialogManager
                     Return "Vodafone"
                 Case "ezplus"
                     Return "EZplus"
+                Case "ezwebbrew"
+                    Return "EZWeb BREW"
                 Case "flash"
                     Return "Flash"
                 Case Else

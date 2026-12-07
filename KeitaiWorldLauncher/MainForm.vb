@@ -95,6 +95,7 @@ Public Class MainForm
     Public DefaultVODAFONESDK As String
     Public DefaultAIREDGESDK As String
     Public DefaultEZWEBEZPLUSSDK As String
+    Public DefaultEZWEBEZBREWSDK As String
     Public DefaultFlashSDK As String
     Public NetworkUID As String
     Public TerminalID As String
@@ -114,6 +115,8 @@ Public Class MainForm
     Public AIREDGEEXE As String
     Public EZWEBEZPLUSpath As String
     Public EZWEBEZPLUSEXE As String
+    Public EZWEBEZBREWpath As String
+    Public EZWEBEZBREWEXE As String
     Public FlashPlayerpath As String
     Public FlashPlayerEXE As String
     Public MachiCharapath As String
@@ -376,6 +379,7 @@ Public Class MainForm
         cbxFlashSDK.Items.Clear()
         cbxAirEdgeSDK.Items.Clear()
         cbxEZWebEZPlusSDK.Items.Clear()
+        cbxEZWebBREWSDK.Items.Clear()
         cbxSoftbankSDK.Items.Clear()
     End Sub
     Private Function GetConfiguredDefaultSdk(configuredValue As String, fallbackValue As String) As String
@@ -418,6 +422,7 @@ Public Class MainForm
         (cbxVodafoneSDK, GetConfiguredDefaultSdk(DefaultVODAFONESDK, "ReMEXA"), {"kemnnx64", "remexa"}),
         (cbxAirEdgeSDK, GetConfiguredDefaultSdk(DefaultAIREDGESDK, "freej2me"), {"kemnnx64", "freej2me", "remexa"}),
         (cbxEZWebEZPlusSDK, GetConfiguredDefaultSdk(DefaultEZWEBEZPLUSSDK, "freej2me"), {"freej2me", "remexa"}),
+        (cbxEZWebBREWSDK, GetConfiguredDefaultSdk(DefaultEZWEBEZBREWSDK, "coldbrew"), {"coldbrew"}),
         (cbxFlashSDK, GetConfiguredDefaultSdk(DefaultFlashSDK, "FlashPlayer"), {"flash"})
     }
 
@@ -553,6 +558,7 @@ Public Class MainForm
         Dim vodafoneIconPath As String = Path.Combine(ToolsFolder, "icons", "defaults", "vodafone.gif")
         Dim airedgeIconPath As String = Path.Combine(ToolsFolder, "icons", "defaults", "airedge.gif")
         Dim ezwebezplusIconPath As String = Path.Combine(ToolsFolder, "icons", "defaults", "ezplus.gif")
+        Dim ezwebezbrewIconPath As String = Path.Combine(ToolsFolder, "icons", "defaults", "EZwebbrew.gif")
         Dim FlashIconPath As String = Path.Combine(ToolsFolder, "icons", "defaults", "flash.gif")
 
         ' Validate default icons
@@ -575,6 +581,7 @@ Public Class MainForm
                                                                                 {"vodafone", vodafoneIconPath},
                                                                                 {"airedge", airedgeIconPath},
                                                                                 {"ezplus", ezwebezplusIconPath},
+                                                                                {"ezwebbrew", ezwebezbrewIconPath},
                                                                                 {"flash", FlashIconPath}
                                                                             }
 
@@ -683,6 +690,7 @@ Public Class MainForm
         {"vodafone", Path.Combine(ToolsFolder, "icons", "defaults", "vodafone.gif")},
         {"airedge", Path.Combine(ToolsFolder, "icons", "defaults", "airedge.gif")},
         {"ezplus", Path.Combine(ToolsFolder, "icons", "defaults", "ezplus.gif")},
+        {"ezwebbrew", Path.Combine(ToolsFolder, "icons", "defaults", "EZwebbrew.gif")},
         {"flash", Path.Combine(ToolsFolder, "icons", "defaults", "flash.gif")}
     }
 
@@ -890,6 +898,7 @@ Public Class MainForm
         If games Is Nothing Then Return
         ' Get filter and search term from UI (must be done on UI thread)
         Dim selectedFilter As String = cbxFilterType.SelectedItem?.ToString().ToLower()
+        If selectedFilter = "ezweb brew" Then selectedFilter = "ezwebbrew"
         Dim searchTerm As String = txtLVSearch.Text.Trim()
 
         ' Run filtering logic in background
@@ -1949,6 +1958,17 @@ Public Class MainForm
             EZWEBEZPLUSEXE = Path.Combine(EZWEBEZPLUSpath, "ReMEXA-Release.jar")
         End If
     End Sub
+    Private Sub cbxEZWebBREWSDK_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbxEZWebBREWSDK.SelectedIndexChanged
+        Dim selectedSDK = cbxEZWebBREWSDK.SelectedItem?.ToString()
+        If String.IsNullOrWhiteSpace(selectedSDK) Then Return
+        If Not CompletedBootSequence Then Return
+
+        SaveDefaultSdkSelection("DefaultEZWEBEZBREWSDK", selectedSDK)
+        EZWEBEZBREWpath = Path.Combine(ToolsFolder, selectedSDK)
+        EZWEBEZBREWEXE = Path.Combine(EZWEBEZBREWpath, "ColdBrew.exe")
+        configManager.UpdateSetting("EZWEBEZBREWpath", EZWEBEZBREWpath)
+        configManager.UpdateSetting("EZWEBEZBREWEXEPath", EZWEBEZBREWEXE)
+    End Sub
     Private Sub cbxFlashSDK_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbxFlashSDK.SelectedIndexChanged
         If cbxFlashSDK.SelectedItem Is Nothing Then
             MessageBox.Show("Please Select a Flash SDK before launching.")
@@ -2273,6 +2293,7 @@ Public Class MainForm
             {"AIREDGE", cbxAirEdgeSDK},
             {"VODAFONE", cbxVodafoneSDK},
             {"EZPLUS", cbxEZWebEZPlusSDK},
+            {"EZWEBBREW", cbxEZWebBREWSDK},
             {"FLASH", cbxFlashSDK}
         }
 
@@ -2362,6 +2383,8 @@ Public Class MainForm
                 CorrectedEmulator = "flash"
             ElseIf CurrentSelectedGameJAM.ToLower.EndsWith(".kjx") Then
                 CorrectedEmulator = "ezplus"
+            ElseIf CurrentSelectedGameJAM.ToLower.EndsWith(".mif") Then
+                CorrectedEmulator = "ezwebbrew"
             Else
                 CorrectedEmulator = selectedGame.Emulator
             End If
@@ -2481,6 +2504,10 @@ Public Class MainForm
                         utilManager.LaunchCustom_REMEXAGameCommand(EZWEBEZPLUSpath, EZWEBEZPLUSEXE, CurrentSelectedGameJAM, "ezplus")
                     End If
                     Logger.LogInfo($"Launched with: EZWEBEZPLUSpath={EZWEBEZPLUSpath}, EZWEBEZPLUSEXE={EZWEBEZPLUSEXE}, GamePath={CurrentSelectedGameJAM}")
+
+                Case "ezwebbrew"
+                    Logger.LogInfo("Launching EZWeb BREW app using Coldbrew.")
+                    Await utilManager.LaunchCustomBREWGameCommand(EZWEBEZBREWpath, EZWEBEZBREWEXE, CurrentSelectedGameJAM)
 
                 Case "flash"
                     Logger.LogInfo("Launching game using flash Player.")
@@ -2620,7 +2647,7 @@ Public Class MainForm
         End If
     End Sub
     Private Async Sub btnAddCustomApps_Click(sender As Object, e As EventArgs) Handles btnAddCustomApps.Click
-        Dim emus() As String = {"Doja", "Star", "JSky", "AirEdge", "Softbank", "Vodafone", "Flash", "EZPlus"}
+        Dim emus() As String = {"Doja", "Star", "JSky", "AirEdge", "Softbank", "Vodafone", "Flash", "EZPlus", "EZWeb BREW"}
         Dim choice = UIDialogManager.ShowChoice(
             Me,
             "Add custom apps",
@@ -2630,6 +2657,7 @@ Public Class MainForm
         If Not choice.Accepted Then Return
 
         Dim selectedEmulator = choice.SelectedValue.ToLowerInvariant()
+        If selectedEmulator = "ezweb brew" Then selectedEmulator = "ezwebbrew"
         Dim isRecursive = choice.OptionChecked
         Dim searchOpt = If(isRecursive, SearchOption.AllDirectories, SearchOption.TopDirectoryOnly)
 
@@ -2647,16 +2675,21 @@ Public Class MainForm
                 requiredExts.Add(".swf")
             Case "ezplus"
                 requiredExts.Add(".kjx")
+            Case "ezwebbrew"
+                requiredExts.Add(".mif")
             Case Else
                 MessageBox.Show("Unsupported emulator.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 Exit Sub
         End Select
 
         ' —— 3) Pick folder & scan —— '
+        Dim importInstructions = If(selectedEmulator = "ezwebbrew",
+            "Select the folder containing your .mif files. Each app's containing folder and all its files and subfolders will be copied together.",
+            $"Select the folder containing your apps. Files using {String.Join("/", requiredExts)} must share the same base name.")
         If UIDialogManager.ShowConfirmation(
             Me,
             "Choose import folder",
-            $"Select the folder containing your apps. Files using {String.Join("/", requiredExts)} must share the same base name.",
+            importInstructions,
             "Choose folder",
             "Cancel",
             CompactDialogTone.Information) <> DialogResult.Yes Then Return
@@ -2689,6 +2722,15 @@ Public Class MainForm
                     If Directory.Exists(dest) Then
                         skipped.Add($"{name} | {selectedEmulator}")
                     Else
+                        If selectedEmulator = "ezwebbrew" Then
+                            Try
+                                ValidateBrewImportFolders(Path.GetDirectoryName(f), dest)
+                            Catch ex As IOException
+                                UIDialogManager.ShowError(Me, "Cannot import BREW app", ex.Message)
+                                Return
+                            End Try
+                        End If
+
                         ' find optional files the same way
                         Dim opts = optionalExts.
                         Select(Function(ext)
@@ -2729,7 +2771,11 @@ Public Class MainForm
                 Dim dest = Path.Combine(downloadsRoot, $"{name}_{selectedEmulator}")
 
 
-                If selectedEmulator = "doja" OrElse selectedEmulator = "star" Then
+                If selectedEmulator = "ezwebbrew" Then
+                    ' Keep modules, resources, and their relative paths with the MIF.
+                    Dim sourceFolder = Path.GetDirectoryName(kvp.Value.Item1(0))
+                    CopyBrewAppFolder(sourceFolder, dest)
+                ElseIf selectedEmulator = "doja" OrElse selectedEmulator = "star" Then
                     Dim binDir = Path.Combine(dest, "bin")
                     Dim spDir = Path.Combine(dest, "sp")
                     Directory.CreateDirectory(binDir)
@@ -2797,6 +2843,17 @@ Public Class MainForm
 
             NotificationManager.ShowSuccess(Me, "Import complete", "The selected emulator sets were imported successfully.")
         End Using
+    End Sub
+    Private Shared Sub CopyBrewAppFolder(sourceFolder As String, destinationFolder As String)
+        ValidateBrewImportFolders(sourceFolder, destinationFolder)
+        My.Computer.FileSystem.CopyDirectory(sourceFolder, destinationFolder, True)
+    End Sub
+    Private Shared Sub ValidateBrewImportFolders(sourceFolder As String, destinationFolder As String)
+        Dim sourceRoot = Path.GetFullPath(sourceFolder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) & Path.DirectorySeparatorChar
+        Dim destinationRoot = Path.GetFullPath(destinationFolder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) & Path.DirectorySeparatorChar
+        If destinationRoot.StartsWith(sourceRoot, StringComparison.OrdinalIgnoreCase) Then
+            Throw New IOException("Choose a BREW app folder that does not contain the launcher's downloads folder.")
+        End If
     End Sub
     Private Sub btnSaveDataManagement_Click(sender As Object, e As EventArgs) Handles btnSaveDataManagement.Click
         SaveDataManagerForm.ShowDialog()
