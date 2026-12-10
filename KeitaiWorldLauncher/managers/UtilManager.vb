@@ -2028,7 +2028,7 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Friend Shared Function CreateColdbrewStartInfo(brewPath As String, brewExeLocation As String, gameMif As String) As ProcessStartInfo
+        Friend Shared Function CreateColdbrewStartInfo(brewPath As String, brewExeLocation As String, gameMif As String, networkUID As String) As ProcessStartInfo
             If String.IsNullOrWhiteSpace(brewPath) OrElse String.IsNullOrWhiteSpace(brewExeLocation) OrElse
                String.IsNullOrWhiteSpace(gameMif) Then
                 Throw New ArgumentException("The Coldbrew folder, executable, and MIF file are required.")
@@ -2059,11 +2059,13 @@ Namespace My.Managers
             }
             ' ArgumentList quotes paths with spaces and Japanese characters correctly.
             startInfo.ArgumentList.Add(mifPath)
+            startInfo.ArgumentList.Add("--ssid")
+            startInfo.ArgumentList.Add(If(networkUID, String.Empty))
             Return startInfo
         End Function
 
         Public Async Function LaunchCustomBREWGameCommand(brewPath As String, brewExeLocation As String, gameMif As String) As Task
-            Dim startInfo = CreateColdbrewStartInfo(brewPath, brewExeLocation, gameMif)
+            Dim startInfo = CreateColdbrewStartInfo(brewPath, brewExeLocation, gameMif, MainForm.NetworkUID)
             ShowLaunchOverlay(MainForm, "Launching Coldbrew...")
             Try
                 logger.Logger.LogInfo($"[Launch] Launching Coldbrew: {startInfo.FileName} ""{startInfo.ArgumentList(0)}""")
