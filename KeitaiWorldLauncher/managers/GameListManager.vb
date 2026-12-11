@@ -101,21 +101,24 @@ Namespace My.Managers
                 Dim gameFolderPath = Path.Combine(downloadsFolder, gameKey)
 
                 If Directory.Exists(gameFolderPath) Then
-                    result.Add(New Game With {
-                        .ENTitle = appName,
-                        .ZIPName = appName & ".zip",
-                        .DownloadURL = $"custom://{appName}_{emulatorValue}",
-                        .CustomAppIconURL = "",
-                        .SDCardDataURL = "",
-                        .Emulator = emulatorValue,
-                        .Variants = ""
-                    })
+                    result.Add(CreateCustomGame(appName, emulatorValue))
                 End If
             Next
 
             Return result
         End Function
 
+        Friend Shared Function CreateCustomGame(appName As String, emulator As String) As Game
+            Return New Game With {
+                .ENTitle = appName,
+                .ZIPName = appName & ".zip",
+                .DownloadURL = $"custom://{appName}_{emulator}",
+                .CustomAppIconURL = "",
+                .SDCardDataURL = "",
+                .Emulator = emulator,
+                .Variants = ""
+            }
+        End Function
     End Class
 End Namespace
 

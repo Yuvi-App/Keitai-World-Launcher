@@ -105,7 +105,7 @@ Partial Public Class MainForm
     Private Sub ConfigureSettingsAccessibleMetadata()
         SetAccessible(btnSaveDataManagement, "Manage save data", "Open the save-data manager.")
         SetAccessible(btnLaunchKey2Pad, "Controller mapping", "Open the keyboard and controller mapping tool.")
-        SetAccessible(btnAddCustomApps, "Add custom apps", "Import an app that is not in the online library.")
+        SetAccessible(btnAddCustomApps, "Add custom apps", "Import apps from a ZIP archive or folder.")
         SetAccessible(_cbxGameTitleLanguage, "Game title language", "Choose English or Japanese titles in the game list.")
         SetAccessible(_chkEnableKeitaiWiki, "Show KeitaiWiki information", "Enrich selected-app details.")
         SetAccessible(cbxAudioType, "Audio type", "Choose the audio implementation used by DoJa and Star emulators.")

@@ -110,9 +110,10 @@ Public Class UIDialogManager
         message As String,
         options As IEnumerable(Of String),
         Optional optionText As String = "",
-        Optional optionChecked As Boolean = False
+        Optional optionChecked As Boolean = False,
+        Optional choiceLabel As String = "Emulator"
     ) As CompactChoiceDialogResult
-        Using dialog As New CompactChoiceDialog(title, message, options, optionText, optionChecked)
+        Using dialog As New CompactChoiceDialog(title, message, options, optionText, optionChecked, choiceLabel)
             Dim result = ShowOwnedDialog(dialog, owner)
             Return New CompactChoiceDialogResult With {
                 .Accepted = result = DialogResult.OK,
@@ -453,7 +454,7 @@ Public Class UIDialogManager
             End Get
         End Property
 
-        Public Sub New(title As String, message As String, options As IEnumerable(Of String), optionText As String, optionChecked As Boolean)
+        Public Sub New(title As String, message As String, options As IEnumerable(Of String), optionText As String, optionChecked As Boolean, choiceLabelText As String)
             MyBase.New(title, 480, 300, CompactDialogTone.Information)
 
             Dim formLayout As New TableLayoutPanel With {
@@ -479,11 +480,11 @@ Public Class UIDialogManager
                 .Dock = DockStyle.Fill,
                 .Font = FixedLayout.CreateFont("Segoe UI Semibold", 8.7F, FontStyle.Bold),
                 .ForeColor = CompactUiTheme.TextPrimary,
-                .Text = "Emulator",
+                .Text = choiceLabelText,
                 .TextAlign = ContentAlignment.MiddleLeft
             }
             _choiceComboBox = New ComboBox With {
-                .AccessibleName = "Emulator",
+                .AccessibleName = choiceLabelText,
                 .BackColor = Color.FromArgb(246, 247, 250),
                 .Dock = DockStyle.Fill,
                 .DropDownStyle = ComboBoxStyle.DropDownList,
