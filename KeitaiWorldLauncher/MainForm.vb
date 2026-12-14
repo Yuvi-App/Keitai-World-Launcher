@@ -83,7 +83,6 @@ Public Class MainForm
     Public autoUpdatemachicharaList As Boolean
     Public charadenListUrl As String
     Public autoUpdatecharadenList As Boolean
-    Public UseShaderGlass As Boolean
     Public UseDialPad As Boolean
     Public EnableKeitaiWiki As Boolean
     Public DojaStarHardwareRendering As Boolean
@@ -320,13 +319,6 @@ Public Class MainForm
             InitializeHomepageInBackground()
         End If
 
-        ' Get ShaderGlass Shader from Config
-        Dim CurrentSetShader As String = utilManager.GetCurrentSetShader()
-        If String.IsNullOrEmpty(CurrentSetShader) Then
-            CurrentSetShader = "general//none"
-        End If
-        cbxShaderGlass_Shader.SelectedItem = CurrentSetShader
-
         ' Cleanup CrashDmps
 
         'Last Step
@@ -336,7 +328,6 @@ Public Class MainForm
         chkbxHidePhoneUI.Checked = DOJAHideUI
         Dim atindex As Integer = cbxAudioType.FindStringExact(DOJASoundType)
         cbxAudioType.SelectedIndex = atindex
-        chkbxShaderGlass.Checked = UseShaderGlass
         chkbxDialpadNumpad.Checked = UseDialPad
         chkboxEnforceHardwareRendering.Checked = DojaStarHardwareRendering
         If chkboxEnforceHardwareRendering.Checked = True Then
@@ -344,7 +335,6 @@ Public Class MainForm
         End If
         chkbxEnableHighPerformanceEmulator.Checked = DojaStarHighPerformanceEXE
         cbxFilterType.SelectedIndex = 0
-        cbxShaderGlassScaling.SelectedIndex = 2
         ApplySquirrelJmeSettingsFromConfig()
         Dim flashScaleIndex = _cbxFlashWindowScale.FindStringExact(config("FlashWindowScale").Trim())
         _cbxFlashWindowScale.SelectedIndex = If(flashScaleIndex >= 0, flashScaleIndex, 2)
@@ -528,8 +518,6 @@ Public Class MainForm
         btnLaunchGame.Enabled = True
         chkbxHidePhoneUI.Enabled = True
         cbxAudioType.Enabled = True
-        chkbxShaderGlass.Enabled = True
-        cbxShaderGlassScaling.Enabled = True
         cbxDojaSDK.Enabled = True
         cbxStarSDK.Enabled = True
         chkbxLocalEmulator.Enabled = True
@@ -1660,9 +1648,6 @@ Public Class MainForm
     Private Sub chkbxHidePhoneUI_CheckedChanged(sender As Object, e As EventArgs) Handles chkbxHidePhoneUI.CheckedChanged
         configManager.UpdateDOJAHideUISetting(chkbxHidePhoneUI.Checked)
     End Sub
-    Private Sub chkbxShaderGlass_CheckedChanged(sender As Object, e As EventArgs) Handles chkbxShaderGlass.CheckedChanged
-        configManager.UpdateUseShaderGlassSetting(chkbxShaderGlass.Checked)
-    End Sub
     Private Sub chkEnableController_CheckedChanged(sender As Object, e As EventArgs) Handles chkbxEnableController.CheckedChanged
         If Not chkbxEnableController.Checked Then
             Logger.LogInfo("Controller support disabled by user.")
@@ -2024,13 +2009,6 @@ Public Class MainForm
 
         Dim settingName = If(combo Is cbxSJMELaunchOption, "SJMELaunchOption", "SJMEScaling")
         configManager.UpdateSetting(settingName, combo.SelectedItem.ToString())
-    End Sub
-    Private Sub cbxShaderGlass_Shader_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbxShaderGlass_Shader.SelectedIndexChanged
-        If CompletedBootSequence = True Then
-            Dim selectedShader = cbxShaderGlass_Shader.SelectedItem?.ToString
-            If String.IsNullOrEmpty(selectedShader) Then Return
-            utilManager.SetCurrentShader(selectedShader)
-        End If
     End Sub
     Private Sub cbxInternalRenderingResolution_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbxInternalRenderingResolution.SelectedIndexChanged
         If CompletedBootSequence = True Then

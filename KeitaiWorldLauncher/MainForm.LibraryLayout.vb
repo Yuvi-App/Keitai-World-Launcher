@@ -912,7 +912,6 @@ Partial Public Class MainForm
             "General",
             "SDKs",
             "Emulators",
-            "Display",
             "Network",
             "Help & About"
         })
@@ -935,14 +934,12 @@ Partial Public Class MainForm
         Dim generalPage = BuildGeneralSettingsPage()
         Dim sdkPage = BuildSdkSettingsPage()
         Dim emulatorPage = BuildEmulatorSettingsPage()
-        Dim displayPage = BuildDisplaySettingsPage()
         Dim networkPage = BuildNetworkSettingsPage()
         Dim helpPage = BuildHelpSettingsPage()
         _settingsPages = New List(Of Panel) From {
             generalPage,
             sdkPage,
             emulatorPage,
-            displayPage,
             networkPage,
             helpPage
         }
@@ -1611,33 +1608,6 @@ Partial Public Class MainForm
         Return page
     End Function
 
-    Private Function BuildDisplaySettingsPage() As Panel
-        Dim flow As FlowLayoutPanel = Nothing
-        Dim page = CreateSettingsPage(
-            "Display",
-            "Manage visual enhancement and shader preferences.",
-            flow)
-
-        Dim shaderContent As Panel = Nothing
-        Dim shaderCard = CreateSettingsCard(
-            "ShaderGlass",
-            "Select the shader applied when ShaderGlass is enabled in Play Options.",
-            160,
-            "full",
-            shaderContent)
-        Dim shaderForm = CreateSettingsForm(24.0F)
-        shaderForm.Dock = DockStyle.Top
-        shaderForm.Height = 34
-        AddSettingsField(shaderForm, 0, "Default shader", cbxShaderGlass_Shader)
-        cbxShaderGlass_Shader.DropDownStyle = ComboBoxStyle.DropDownList
-        cbxShaderGlass_Shader.Dock = DockStyle.None
-        cbxShaderGlass_Shader.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        shaderContent.Controls.Add(shaderForm)
-        flow.Controls.Add(shaderCard)
-        ResizeSettingsCards(flow)
-        Return page
-    End Function
-
     Private Function BuildNetworkSettingsPage() As Panel
         Dim flow As FlowLayoutPanel = Nothing
         Dim page = CreateSettingsPage(
@@ -1849,7 +1819,7 @@ Partial Public Class MainForm
         gbxGameInfo.Margin = New Padding(0, 0, 0, 4)
         GroupBox3.Text = "Play options"
         GroupBox3.Dock = DockStyle.Bottom
-        GroupBox3.Height = 174
+        GroupBox3.Height = 136
         GroupBox3.Margin = New Padding(0)
 
         Dim rightPanel As New Panel With {.Dock = DockStyle.Fill, .Margin = New Padding(6, 0, 0, 0)}
@@ -2063,23 +2033,17 @@ Partial Public Class MainForm
 
         ' Use the fixed pixel font's preferred widths. The old 120/194/322
         ' offsets could overlap even at 96 DPI after a font/theme change.
-        For Each optionBox In New CheckBox() {chkbxLocalEmulator, chkbxShaderGlass,
-            chkbxDialpadNumpad, chkbxDialpadRotated, chkbxEnableController, chkboxControllerVibration}
+        For Each optionBox In New CheckBox() {chkbxLocalEmulator, chkbxDialpadNumpad, chkbxDialpadRotated,
+            chkbxEnableController, chkboxControllerVibration}
             optionBox.AutoSize = True
             optionBox.Size = optionBox.GetPreferredSize(Size.Empty)
         Next
 
         chkbxLocalEmulator.Location = New Point(optionsLeft, 29)
-        chkbxShaderGlass.Location = New Point(chkbxLocalEmulator.Right + columnGap, 29)
-        Label2.Location = New Point(chkbxShaderGlass.Right + columnGap, 25)
-        Label2.Size = New Size(54, 23)
-        Label2.Text = "Scaling"
-        cbxShaderGlassScaling.Location = New Point(Label2.Right + columnGap, 26)
-        cbxShaderGlassScaling.Width = Math.Max(64, Math.Min(85, GroupBox3.ClientSize.Width - cbxShaderGlassScaling.Left - outerRightMargin))
+        chkbxDialpadNumpad.Location = New Point(chkbxLocalEmulator.Right + columnGap, 29)
+        chkbxDialpadRotated.Location = New Point(chkbxDialpadNumpad.Right + columnGap, 29)
 
-        chkbxDialpadNumpad.Location = New Point(optionsLeft, 61)
-        chkbxDialpadRotated.Location = New Point(chkbxDialpadNumpad.Right + columnGap, 61)
-        chkbxEnableController.Location = New Point(chkbxDialpadRotated.Right + columnGap, 61)
+        chkbxEnableController.Location = New Point(optionsLeft, 61)
         chkboxControllerVibration.Location = New Point(chkbxEnableController.Right + columnGap, 61)
 
         Dim availableWidth = Math.Max(250, GroupBox3.ClientSize.Width - optionsLeft - outerRightMargin)

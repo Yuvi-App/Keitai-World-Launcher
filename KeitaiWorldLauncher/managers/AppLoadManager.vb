@@ -22,7 +22,6 @@ Namespace My.Managers
                 MainForm.autoUpdatemachicharaList = Boolean.Parse(cfg("AutoUpdateMachiCharaList"))
                 MainForm.charadenListUrl = cfg("CharaDenlistURL")
                 MainForm.autoUpdatecharadenList = Boolean.Parse(cfg("AutoUpdateCharaDenList"))
-                MainForm.UseShaderGlass = Boolean.Parse(cfg("UseShaderGlass"))
                 MainForm.UseDialPad = Boolean.Parse(cfg("UseDialPad"))
                 MainForm.EnableKeitaiWiki = Boolean.Parse(cfg("EnableKeitaiWiki"))
                 MainForm.DojaStarHardwareRendering = Boolean.Parse(cfg("DojaStarHardwareRendering"))

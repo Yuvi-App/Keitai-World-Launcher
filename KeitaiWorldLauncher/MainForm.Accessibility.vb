@@ -57,8 +57,6 @@ Partial Public Class MainForm
         SetAccessible(_btnGameActions, "Selected app actions", "Select an app to see its additional actions.")
 
         SetAccessible(chkbxLocalEmulator, "Use Locale Emulator", "Run supported SDKs through Locale Emulator.")
-        SetAccessible(chkbxShaderGlass, "Use ShaderGlass", "Apply the selected ShaderGlass filter while the app is running.")
-        SetAccessible(cbxShaderGlassScaling, "ShaderGlass scaling", "Choose the display scale used by ShaderGlass.")
         SetAccessible(chkbxDialpadNumpad, "Use dialpad numpad", "Map the phone dialpad to the keyboard numpad.")
         SetAccessible(chkbxDialpadRotated, "Rotate dialpad", "Use the rotated dialpad mapping.")
         SetAccessible(chkbxEnableController, "Enable controller", "Enable game-controller input for the selected app.")
@@ -92,8 +90,6 @@ Partial Public Class MainForm
         SetGuidance(_btnAppGacha, "Reveal a random app from the current search and filter")
         SetGuidance(cbxFilterType, "Filter the app list")
         SetGuidance(chkbxLocalEmulator, "Run supported SDKs through Locale Emulator")
-        SetGuidance(chkbxShaderGlass, "Apply the selected ShaderGlass filter")
-        SetGuidance(cbxShaderGlassScaling, "Choose the ShaderGlass display scale")
         SetGuidance(cbxGameControllers, "Choose a controller")
         SetGuidance(cbxControllerProfile, "Choose a controller profile")
         SetGuidance(_txtMachiSearch, "Search Machi-Chara (Control+F)")
@@ -119,7 +115,6 @@ Partial Public Class MainForm
         SetAccessible(cbxSJMEScaling, "SquirrelJME scaling", "Choose the SquirrelJME display scale.")
         SetAccessible(btnSJMEUpdate, "Update SquirrelJME", "Open the updater for the installed SquirrelJME SDK.")
         SetAccessible(btnReMEXALaunchGUI, "Launch ReMEXA GUI", "Open the ReMEXA interface to configure keybinds, controllers, graphics, and other settings.")
-        SetAccessible(cbxShaderGlass_Shader, "Default shader", "Choose the default ShaderGlass filter.")
         SetAccessible(btnUpdateNetworkUID, "Update network identity", "Change the Network UID and Terminal ID used by supported online apps.")
         SetAccessible(btnVisitKeitaiArchive, "Visit Keitai Archive", "Open the Keitai Archive website in your default browser.")
 
@@ -148,14 +143,12 @@ Partial Public Class MainForm
         btnLaunchGame.TabIndex = 0
         _btnGameActions.TabIndex = 1
         chkbxLocalEmulator.TabIndex = 1
-        chkbxShaderGlass.TabIndex = 2
-        cbxShaderGlassScaling.TabIndex = 3
-        chkbxDialpadNumpad.TabIndex = 4
-        chkbxDialpadRotated.TabIndex = 5
-        chkbxEnableController.TabIndex = 6
-        chkboxControllerVibration.TabIndex = 7
-        cbxGameControllers.TabIndex = 8
-        cbxControllerProfile.TabIndex = 9
+        chkbxDialpadNumpad.TabIndex = 2
+        chkbxDialpadRotated.TabIndex = 3
+        chkbxEnableController.TabIndex = 4
+        chkboxControllerVibration.TabIndex = 5
+        cbxGameControllers.TabIndex = 6
+        cbxControllerProfile.TabIndex = 7
 
         ConfigureCharacterTabOrder(_machiLibraryGrid, GroupBox2, _txtMachiSearch, ListViewMachiChara, btnMachiCharaLaunch, _btnMachiActions)
         _cbxMachiCharaLauncher.TabIndex = 2

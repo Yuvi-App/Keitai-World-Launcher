@@ -30,7 +30,6 @@ Namespace My.Managers
                         Function(name) Process.GetProcessesByName(name).Length > 0)
 
                     If Not anyRunning Then
-                        KillProcessesByName("shaderglass", "shaderglass.exe")
                         Await applitrackerManager.StopTrackingAppliAsync()
                         Exit While
                     End If
@@ -113,9 +112,6 @@ Namespace My.Managers
 
 
         ' Close Process
-        Public Shared Function CheckAndCloseShaderGlass() As Boolean
-            Return KillProcessesByName("shaderglass", "shaderglass.exe")
-        End Function
         Public Shared Function CheckAndCloseAMX() As Boolean
             Return KillProcessesByName("antimicrox", "antimicrox.exe")
         End Function
@@ -157,7 +153,6 @@ Namespace My.Managers
                 If result = DialogResult.Yes Then
                     Try
                         logger.Logger.LogInfo($"User agreed to close {friendlyName}.")
-                        CheckAndCloseShaderGlass()
                         CheckAndCloseAMX()
 
                         Dim closedCount As Integer = 0

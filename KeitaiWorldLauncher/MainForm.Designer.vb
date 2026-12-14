@@ -67,7 +67,6 @@ Partial Class MainForm
         DownloadCMS_MachiChara = New ToolStripMenuItem()
         DeleteCMS_MachiChara = New ToolStripMenuItem()
         lblMachiCharaTotalCount = New Label()
-        chkbxShaderGlass = New CheckBox()
         GroupBox1 = New GroupBox()
         Panel1 = New Panel()
         lblTotalVariantCount = New Label()
@@ -91,8 +90,6 @@ Partial Class MainForm
         cbxControllerProfile = New ComboBox()
         chkbxEnableController = New CheckBox()
         cbxGameControllers = New ComboBox()
-        Label2 = New Label()
-        cbxShaderGlassScaling = New ComboBox()
         chkbxLocalEmulator = New CheckBox()
         tpMachiChara = New TabPage()
         chkboxMachiCharaLocalEmulator = New CheckBox()
@@ -110,9 +107,6 @@ Partial Class MainForm
         GroupBox14 = New GroupBox()
         btnReMEXALaunchGUI = New Button()
         Label22 = New Label()
-        GroupBox12 = New GroupBox()
-        cbxShaderGlass_Shader = New ComboBox()
-        Label17 = New Label()
         GroupBox8 = New GroupBox()
         lblHelp_troubleshooting = New Label()
         GroupBox7 = New GroupBox()
@@ -197,7 +191,6 @@ Partial Class MainForm
         cmsCharadenLV.SuspendLayout()
         tpConfig.SuspendLayout()
         GroupBox14.SuspendLayout()
-        GroupBox12.SuspendLayout()
         GroupBox8.SuspendLayout()
         GroupBox7.SuspendLayout()
         GroupBox11.SuspendLayout()
@@ -476,20 +469,6 @@ Partial Class MainForm
         lblMachiCharaTotalCount.Text = "Total: 0"
         lblMachiCharaTotalCount.TextAlign = ContentAlignment.MiddleLeft
         ' 
-        ' chkbxShaderGlass
-        ' 
-        chkbxShaderGlass.AutoSize = True
-        chkbxShaderGlass.Enabled = False
-        chkbxShaderGlass.FlatStyle = FlatStyle.Flat
-        chkbxShaderGlass.Font = New Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel)
-        chkbxShaderGlass.Location = New Point(85, 45)
-        chkbxShaderGlass.Margin = New Padding(2)
-        chkbxShaderGlass.Name = "chkbxShaderGlass"
-        chkbxShaderGlass.Size = New Size(86, 19)
-        chkbxShaderGlass.TabIndex = 2
-        chkbxShaderGlass.Text = "ShaderGlass"
-        chkbxShaderGlass.UseVisualStyleBackColor = True
-        ' 
         ' GroupBox1
         ' 
         GroupBox1.Controls.Add(Panel1)
@@ -695,11 +674,8 @@ Partial Class MainForm
         GroupBox3.Controls.Add(cbxControllerProfile)
         GroupBox3.Controls.Add(chkbxEnableController)
         GroupBox3.Controls.Add(cbxGameControllers)
-        GroupBox3.Controls.Add(Label2)
         GroupBox3.Controls.Add(btnLaunchGame)
-        GroupBox3.Controls.Add(cbxShaderGlassScaling)
         GroupBox3.Controls.Add(chkbxLocalEmulator)
-        GroupBox3.Controls.Add(chkbxShaderGlass)
         GroupBox3.Location = New Point(475, 430)
         GroupBox3.Name = "GroupBox3"
         GroupBox3.Size = New Size(552, 142)
@@ -778,31 +754,6 @@ Partial Class MainForm
         cbxGameControllers.Name = "cbxGameControllers"
         cbxGameControllers.Size = New Size(210, 23)
         cbxGameControllers.TabIndex = 6
-        ' 
-        ' Label2
-        ' 
-        Label2.FlatStyle = FlatStyle.Flat
-        Label2.Font = New Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel)
-        Label2.Location = New Point(337, 102)
-        Label2.Margin = New Padding(2, 0, 2, 0)
-        Label2.Name = "Label2"
-        Label2.Size = New Size(120, 23)
-        Label2.TabIndex = 14
-        Label2.Text = "ShaderGlass Scaling"
-        Label2.TextAlign = ContentAlignment.MiddleCenter
-        ' 
-        ' cbxShaderGlassScaling
-        ' 
-        cbxShaderGlassScaling.DropDownStyle = ComboBoxStyle.DropDownList
-        cbxShaderGlassScaling.Enabled = False
-        cbxShaderGlassScaling.FlatStyle = FlatStyle.Flat
-        cbxShaderGlassScaling.FormattingEnabled = True
-        cbxShaderGlassScaling.Items.AddRange(New Object() {"1x", "1.5x", "2x", "2.5x", "3x", "3.5x", "4x"})
-        cbxShaderGlassScaling.Location = New Point(461, 102)
-        cbxShaderGlassScaling.Margin = New Padding(2)
-        cbxShaderGlassScaling.Name = "cbxShaderGlassScaling"
-        cbxShaderGlassScaling.Size = New Size(85, 23)
-        cbxShaderGlassScaling.TabIndex = 11
         ' 
         ' chkbxLocalEmulator
         ' 
@@ -935,7 +886,6 @@ Partial Class MainForm
         ' tpConfig
         ' 
         tpConfig.Controls.Add(GroupBox14)
-        tpConfig.Controls.Add(GroupBox12)
         tpConfig.Controls.Add(GroupBox8)
         tpConfig.Controls.Add(GroupBox7)
         tpConfig.Controls.Add(btnVisitKeitaiArchive)
@@ -977,35 +927,6 @@ Partial Class MainForm
         Label22.Size = New Size(446, 31)
         Label22.TabIndex = 0
         Label22.Text = "Launch the ReMEXA gui to configure options for now while they are built into KWL"
-        ' 
-        ' GroupBox12
-        ' 
-        GroupBox12.Controls.Add(cbxShaderGlass_Shader)
-        GroupBox12.Controls.Add(Label17)
-        GroupBox12.Location = New Point(245, 497)
-        GroupBox12.Name = "GroupBox12"
-        GroupBox12.Size = New Size(315, 78)
-        GroupBox12.TabIndex = 22
-        GroupBox12.TabStop = False
-        GroupBox12.Text = "ShaderGlass Options"
-        ' 
-        ' cbxShaderGlass_Shader
-        ' 
-        cbxShaderGlass_Shader.FormattingEnabled = True
-        cbxShaderGlass_Shader.Items.AddRange(New Object() {"general//none", "anti-aliasing//reverse-aa", "crt//crt-guest-advanced", "crt//crt-guest-advanced-fast", "crt//crt-guest-advanced-hd", "crt//crt-nes-mini", "crt//gizmo-crt", "denoisers//crt-fast-bilateral-super-xbr", "handheld//retro-v3", "pixel-art-scaling//pixel_aa_fast"})
-        cbxShaderGlass_Shader.Location = New Point(71, 25)
-        cbxShaderGlass_Shader.Name = "cbxShaderGlass_Shader"
-        cbxShaderGlass_Shader.Size = New Size(233, 23)
-        cbxShaderGlass_Shader.TabIndex = 1
-        ' 
-        ' Label17
-        ' 
-        Label17.Location = New Point(12, 25)
-        Label17.Name = "Label17"
-        Label17.Size = New Size(53, 23)
-        Label17.TabIndex = 0
-        Label17.Text = "Shader"
-        Label17.TextAlign = ContentAlignment.MiddleLeft
         ' 
         ' GroupBox8
         ' 
@@ -1825,7 +1746,6 @@ Partial Class MainForm
         cmsCharadenLV.ResumeLayout(False)
         tpConfig.ResumeLayout(False)
         GroupBox14.ResumeLayout(False)
-        GroupBox12.ResumeLayout(False)
         GroupBox8.ResumeLayout(False)
         GroupBox7.ResumeLayout(False)
         GroupBox11.ResumeLayout(False)
@@ -1852,7 +1772,6 @@ Partial Class MainForm
     Friend WithEvents FolderBrowserDialog1 As FolderBrowserDialog
     Friend WithEvents btnMachiCharaLaunch As Button
     Friend WithEvents GroupBox2 As GroupBox
-    Friend WithEvents chkbxShaderGlass As CheckBox
     Friend WithEvents GroupBox1 As GroupBox
     Friend WithEvents ListViewGamesVariants As ListView
     Friend WithEvents cbxFilterType As ComboBox
@@ -1868,8 +1787,6 @@ Partial Class MainForm
     Friend WithEvents tpMachiChara As TabPage
     Friend WithEvents panelDynamic As Panel
     Friend WithEvents chkbxLocalEmulator As CheckBox
-    Friend WithEvents cbxShaderGlassScaling As ComboBox
-    Friend WithEvents Label2 As Label
     Friend WithEvents OpenGameFolderToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents GroupBox3 As GroupBox
     Friend WithEvents Panel1 As Panel
@@ -1975,9 +1892,6 @@ Partial Class MainForm
     Friend WithEvents lblHelp_troubleshooting As Label
     Friend WithEvents chkbxDialpadRotated As CheckBox
     Friend WithEvents chkbxModifyJamFiles As CheckBox
-    Friend WithEvents GroupBox12 As GroupBox
-    Friend WithEvents cbxShaderGlass_Shader As ComboBox
-    Friend WithEvents Label17 As Label
     Friend WithEvents chkboxEnforceHardwareRendering As CheckBox
     Friend WithEvents Label18 As Label
     Friend WithEvents cbxInternalRenderingResolution As ComboBox

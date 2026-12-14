@@ -40,8 +40,6 @@ Namespace My.Managers
             Dim DOJAEmulator = MainForm.DOJAEXE
             Dim StarEmulator = MainForm.STAREXE
             Dim localeEmuLoc As String = Path.Combine(baseDir, "data", "tools", "locale_emulator", "LEProc.exe")
-            Dim shaderGlassLoc As String = Path.Combine(baseDir, "data", "tools", "shaderglass", "ShaderGlass.exe")
-
 
             ' Setup DOJA and STAR Reg
             Dim toolDojaDirs = Directory.GetDirectories(MainForm.ToolsFolder, "idkDoja5.1*")
@@ -74,16 +72,6 @@ Namespace My.Managers
                 MessageBox.Show(owner:=SplashScreen, $"Missing Locale Emulator... Download is required{vbCrLf}LocaleEmu Files need to be located at {localeEmuLoc}")
                 My.logger.Logger.LogInfo("Missing Locale Emulator")
                 Await OpenURLAsync("https://github.com/xupefei/Locale-Emulator/releases")
-                MainForm.QuitApplication()
-                Return False
-            End If
-
-            ' Check for ShaderGlass
-            My.logger.Logger.LogInfo("Checking for ShaderGlass")
-            If Not File.Exists(shaderGlassLoc) Then
-                MessageBox.Show(owner:=SplashScreen, $"Missing ShaderGlass... Download is required{vbCrLf}ShaderGlass Files need to be located at {shaderGlassLoc}")
-                My.logger.Logger.LogInfo("Missing ShaderGlass")
-                Await OpenURLAsync("https://github.com/mausimus/ShaderGlass/releases")
                 MainForm.QuitApplication()
                 Return False
             End If
@@ -1310,12 +1298,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), "doja")
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    Await LaunchShaderGlass(Path.GetFileNameWithoutExtension(jamPath))
-                    logger.Logger.LogInfo("[ShaderGlass] ShaderGlass launched and monitoring started.")
-                End If
-
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                     If MainForm.chkboxControllerVibration.Checked = True Then
@@ -1350,9 +1332,6 @@ Namespace My.Managers
                 Dim gameDir As String = Path.GetDirectoryName(binDir)
                 Dim gameName As String = Path.GetFileNameWithoutExtension(jamPath)
                 Dim spPath As String = Path.Combine(gameDir, "sp", gameName & ".sp").Trim()
-
-                ' Extract AppName from JAM
-                Dim AppName As String = ExtractAppNamefromJAM(jamPath)
 
                 ' Warn about long JAM paths
                 If jamPath.Length > 240 Then
@@ -1409,12 +1388,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), "doja")
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    Await LaunchShaderGlass(AppName)
-                    logger.Logger.LogInfo("[ShaderGlass] ShaderGlass launched and monitoring started.")
-                End If
-
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                     If MainForm.chkboxControllerVibration.Checked = True Then
@@ -1463,10 +1436,7 @@ Namespace My.Managers
                 arguments = $"{Path.GetFileName(exePath)} ""{jamPath}"""
                 logger.Logger.LogInfo($"[Launch] Launching OpenDoja directly without Locale Emulator: {arguments}")
 
-                ' Config updates / ' Extract AppName from JAM
-                Dim AppName As String
                 If GameJAM.EndsWith(".jam") Then
-                    AppName = ExtractAppNamefromJAM(jamPath)
                     Await PrepareJamFileForLaunchAsync(jamPath, "opendoja", MainForm.NetworkUID, MainForm.chkbxModifyJamFiles.Checked, MainForm.chkboxNetworkModifyURLS.Checked)
                 End If
 
@@ -1480,12 +1450,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    logger.Logger.LogInfo("[ShaderGlass] Not Supported for OpenDoja, Disabling")
-                    MainForm.chkbxShaderGlass.Checked = False
-                    MessageBox.Show("ShaderGlass is not supported with OpenDoja. Please manually resize the OpenDoja window by rightclicking on the window")
-                End If
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                 End If
@@ -1537,14 +1501,9 @@ Namespace My.Managers
                 arguments = $"{Path.GetFileName(exePath)} ""{jadjamPath}"""
                 logger.Logger.LogInfo($"[Launch] Launching ReMEXA directly without Locale Emulator: {arguments}")
 
-                ' Config updates / ' Extract AppName from JAM
-                Dim AppName As String
                 If GameJAM.EndsWith(".jad") Then
-                    AppName = GetMidletNameFromJad(jadjamPath)
                     Await UpdateJADJarURLAsync(jadjamPath)
                     Await AddJADMIDletEntriesAsync(jadjamPath, MainForm.NetworkUID, MainForm.TerminalID)
-                ElseIf GameJAM.EndsWith(".jam") Then
-                    AppName = ExtractAppNamefromJAM(jadjamPath)
                 End If
 
                 ' Launch REMEXA JAVA with retry logic
@@ -1557,12 +1516,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    logger.Logger.LogInfo("[ShaderGlass] Not Supported for KEmulator, Disabling")
-                    MainForm.chkbxShaderGlass.Checked = False
-                    MessageBox.Show("ShaderGlass is not supported with REMEXA. Please manually resize the REMEXA window by dragging it larger.")
-                End If
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                 End If
@@ -1613,14 +1566,9 @@ Namespace My.Managers
                 arguments = $"{Path.GetFileName(exePath)} ""{jadjamPath}"""
                 logger.Logger.LogInfo($"[Launch] Launching Kemulator directly without Locale Emulator: {arguments}")
 
-                ' Config updates / ' Extract AppName from JAM
-                Dim AppName As String
                 If GameJAM.EndsWith(".jad") Then
-                    AppName = GetMidletNameFromJad(jadjamPath)
                     Await UpdateJADJarURLAsync(jadjamPath)
                     Await AddJADMIDletEntriesAsync(jadjamPath, MainForm.NetworkUID, MainForm.TerminalID)
-                ElseIf GameJAM.EndsWith(".jam") Then
-                    AppName = ExtractAppNamefromJAM(jadjamPath)
                 End If
 
                 ' Update KEMULATOR config
@@ -1639,12 +1587,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    logger.Logger.LogInfo("[ShaderGlass] Not Supported for KEmulator, Disabling")
-                    MainForm.chkbxShaderGlass.Checked = False
-                    MessageBox.Show("ShaderGlass is not supported with KEmulator. Please manually resize the KEmulator window by dragging it larger.")
-                End If
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                 End If
@@ -1756,12 +1698,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), "star")
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    Await LaunchShaderGlass(Path.GetFileNameWithoutExtension(jamPath))
-                    logger.Logger.LogInfo("[ShaderGlass] ShaderGlass launched and monitoring started.")
-                End If
-
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                     If MainForm.chkboxControllerVibration.Checked = True Then
@@ -1835,12 +1771,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), "vodafone")
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    Await LaunchShaderGlass("V-appli Emulator")
-                    logger.Logger.LogInfo("[ShaderGlass] ShaderGlass launched and monitoring started.")
-                End If
-
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                 End If
@@ -1897,13 +1827,9 @@ Namespace My.Managers
                 logger.Logger.LogInfo($"[Launch] Launching freej2me directly without Locale Emulator: {arguments}")
 
                 ' Config updates
-                Dim AppName As String
                 If GameJAM.EndsWith(".jad") Then
-                    AppName = GetMidletNameFromJad(jadjamPath)
                     Await UpdateJADJarURLAsync(jadjamPath)
                     Await AddJADMIDletEntriesAsync(jadjamPath, MainForm.NetworkUID, MainForm.TerminalID)
-                ElseIf GameJAM.EndsWith(".jam") Then
-                    AppName = ExtractAppNamefromJAM(jadjamPath)
                 End If
 
                 ' Launch freej2me JAVA with retry logic, KJX or JAR/JAD
@@ -1925,12 +1851,6 @@ Namespace My.Managers
 
                 SendAppLaunch(Path.GetFileName(GameJAM), emulatorType)
 
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    logger.Logger.LogInfo("[ShaderGlass] Not Supported for FreeJ2ME, Disabling")
-                    MainForm.chkbxShaderGlass.Checked = False
-                    MessageBox.Show("ShaderGlass is not supported with FreeJ2ME. Please manually resize the FreeJ2ME window by dragging it larger.")
-                End If
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
                 End If
@@ -1988,12 +1908,6 @@ Namespace My.Managers
                 End If
 
                 SendAppLaunch(Path.GetFileName(GameJAM), "flash")
-
-                ' ShaderGlass launch if enabled
-                If MainForm.chkbxShaderGlass.Checked Then
-                    Await LaunchShaderGlass($"Ruffle - {Path.GetFileName(swfPath)}")
-                    logger.Logger.LogInfo("[ShaderGlass] ShaderGlass launched and monitoring started.")
-                End If
 
                 If MainForm.chkbxEnableController.Checked = True Then
                     Await LaunchControllerProfileAMGP()
@@ -2622,29 +2536,6 @@ Namespace My.Managers
                                End Try
                            End Sub)
         End Function
-        Public Function ExtractAppNamefromJAM(GAMEJAM As String) As String
-            ' 1) Make sure the file exists
-            If Not File.Exists(GAMEJAM) Then
-                Throw New FileNotFoundException($"Could not find .jam file at '{GAMEJAM}'.", GAMEJAM)
-            End If
-
-            ' 2) Load all lines with Shift‑JIS encoding
-            Dim sjis As Encoding = Encoding.GetEncoding("shift_jis")
-            Dim lines As String() = File.ReadAllLines(GAMEJAM, sjis)
-
-            ' 3) Look for the AppName line
-            Dim rx As New Regex("^\s*AppName\s*=\s*(.+)$", RegexOptions.IgnoreCase)
-            For Each line As String In lines
-                Dim m As Match = rx.Match(line)
-                If m.Success Then
-                    ' Group(1) is everything after the '='
-                    Return m.Groups(1).Value.Trim()
-                End If
-            Next
-
-            ' 4) If no AppName= line was found
-            Return String.Empty
-        End Function
 
         'STAR Helpers
         Public Async Function UpdatedSTARDrawSize(STARLOCATION As String, X As Integer, Y As Integer) As Task
@@ -3264,23 +3155,6 @@ Namespace My.Managers
         End Function
 
         'KEmulator Helpers
-        Public Shared Function GetMidletNameFromJad(jadFilePath As String) As String
-            Try
-                Dim lines = File.ReadAllLines(jadFilePath, Encoding.UTF8)
-
-                ' Search for the MIDlet-Name line
-                For Each line In lines
-                    If line.StartsWith("MIDlet-Name:", StringComparison.OrdinalIgnoreCase) Then
-                        Return line.Substring("MIDlet-Name:".Length).Trim()
-                    End If
-                Next
-
-                Return Nothing ' Not found
-            Catch ex As Exception
-                MessageBox.Show($"Error reading JAD file: {ex.Message}", "Read Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                Return Nothing
-            End Try
-        End Function
         Public Shared Function ExtractKEmulatorVersion(logFilePath As String) As String
             Try
                 If Not File.Exists(logFilePath) Then Return Nothing
@@ -3334,110 +3208,6 @@ Namespace My.Managers
 
             File.WriteAllLines(propertyFilePath, updatedLines, Encoding.GetEncoding("shift_jis"))
             Return True
-        End Function
-
-        'ShaderGlass Helpers
-        Public Async Function LaunchShaderGlass(AppName As String) As Task
-            Dim baseDir As String = AppDomain.CurrentDomain.BaseDirectory
-            Dim appPath As String = Path.Combine(baseDir, "data", "tools", "shaderglass", "ShaderGlass.exe")
-            Dim argumentFile As String = Path.Combine(baseDir, "data", "tools", "shaderglass", "keitai.sgp")
-
-            If Not File.Exists(appPath) Then
-                MessageBox.Show("ShaderGlass executable not found at: " & appPath, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                Return
-            End If
-
-            If Not File.Exists(argumentFile) Then
-                MessageBox.Show("Argument file not found at: " & argumentFile, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                Return
-            End If
-            Await UpdateShaderGlassConfig(argumentFile, captureWindowName:=AppName, scalingSelection:=MainForm.cbxShaderGlassScaling.SelectedItem.ToString())
-
-            Dim startInfo As New ProcessStartInfo() With {
-                .FileName = appPath,
-                .Arguments = $"""{argumentFile}""",
-                .UseShellExecute = True,
-                .WorkingDirectory = baseDir
-            }
-
-            Await Task.Delay(1000)
-
-            Try
-                Process.Start(startInfo)
-            Catch ex As Exception
-                MessageBox.Show("Failed to launch ShaderGlass: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-            End Try
-        End Function
-        Public Function GetCurrentSetShader() As String
-            Dim baseDir As String = AppDomain.CurrentDomain.BaseDirectory
-            Dim ShaderGlassProfile As String = Path.Combine(baseDir, "data", "tools", "shaderglass", "keitai.sgp")
-            Dim shaderCategory As String = ""
-            Dim shaderName As String = ""
-            For Each line As String In IO.File.ReadAllLines(ShaderGlassProfile)
-                Dim trimmed = line.Trim()
-                If trimmed.StartsWith("ShaderCategory ") Then
-                    shaderCategory = trimmed.Substring("ShaderCategory ".Length).Trim(""""c)
-                ElseIf trimmed.StartsWith("ShaderName ") Then
-                    shaderName = trimmed.Substring("ShaderName ".Length).Trim(""""c)
-                End If
-            Next
-            Return $"{shaderCategory}//{shaderName}"
-        End Function
-        Public Sub SetCurrentShader(CombinedShader As String)
-            Dim baseDir As String = AppDomain.CurrentDomain.BaseDirectory
-            Dim ShaderGlassProfile As String = Path.Combine(baseDir, "data", "tools", "shaderglass", "keitai.sgp")
-            Dim separatorIndex As Integer = CombinedShader.IndexOf("//")
-            If separatorIndex < 0 Then Return
-            Dim shaderCategory As String = CombinedShader.Substring(0, separatorIndex)
-            Dim shaderName As String = CombinedShader.Substring(separatorIndex + 2)
-            Dim lines() As String = IO.File.ReadAllLines(ShaderGlassProfile)
-            For i As Integer = 0 To lines.Length - 1
-                Dim trimmed = lines(i).Trim()
-                If trimmed.StartsWith("ShaderCategory ") Then
-                    lines(i) = $"ShaderCategory ""{shaderCategory}"""
-                ElseIf trimmed.StartsWith("ShaderName ") Then
-                    lines(i) = $"ShaderName ""{shaderName}"""
-                End If
-            Next
-            IO.File.WriteAllLines(ShaderGlassProfile, lines)
-        End Sub
-        Public Async Function UpdateShaderGlassConfig(filePath As String, Optional captureWindowName As String = Nothing, Optional shaderName As String = Nothing, Optional scalingSelection As String = Nothing) As Task
-
-            If Not File.Exists(filePath) Then
-                logger.Logger.LogError($"ShaderGlass config file not found: {filePath}")
-                Return
-            End If
-
-            ' Resolve scaling text to integer value
-            Dim scaleValue As Integer = -1
-            If scalingSelection IsNot Nothing Then
-                Select Case scalingSelection
-                    Case "1x" : scaleValue = 100
-                    Case "1.5x" : scaleValue = 150
-                    Case "2x" : scaleValue = 200
-                    Case "2.5x" : scaleValue = 250
-                    Case "3x" : scaleValue = 300
-                    Case "3.5x" : scaleValue = 350
-                    Case "4x" : scaleValue = 400
-                    Case Else : scaleValue = 100
-                End Select
-            End If
-
-            Dim lines = (Await File.ReadAllLinesAsync(filePath)).ToList()
-
-            For i = 0 To lines.Count - 1
-                If captureWindowName IsNot Nothing AndAlso lines(i).StartsWith("CaptureWindow") Then
-                    lines(i) = $"CaptureWindow ""{captureWindowName}"""
-
-                ElseIf shaderName IsNot Nothing AndAlso lines(i).StartsWith("ShaderName") Then
-                    lines(i) = $"ShaderName ""{shaderName.ToLower()}"""
-
-                ElseIf scaleValue >= 0 AndAlso lines(i).StartsWith("OutputScale") Then
-                    lines(i) = $"OutputScale ""{scaleValue}"""
-                End If
-            Next
-
-            Await File.WriteAllLinesAsync(filePath, lines)
         End Function
 
         'Network Helpers

@@ -22,7 +22,6 @@ Namespace My.Managers
         {"AutoUpdateMachiCharaList", "true"},
         {"CharaDenlistURL", "charadenlist.xml"},
         {"AutoUpdateCharaDenList", "true"},
-        {"UseShaderGlass", "true"},
         {"UseDialPad", "true"},
         {"EnableKeitaiWiki", "false"},
         {"DojaStarHardwareRendering", "false"},
@@ -188,9 +187,6 @@ Namespace My.Managers
         End Sub
         Public Sub UpdateDOJAHideUISetting(isChecked As Boolean)
             UpdateSetting("DOJAHideUI", isChecked.ToString().ToLower())
-        End Sub
-        Public Sub UpdateUseShaderGlassSetting(isChecked As Boolean)
-            UpdateSetting("UseShaderGlass", isChecked.ToString().ToLower())
         End Sub
         Public Sub UpdateUseDialPadSetting(isChecked As Boolean)
             UpdateSetting("UseDialPad", isChecked.ToString().ToLower())
