@@ -48,6 +48,7 @@ Partial Public Class MainForm
     Private _lblCharaMetadata As Label
     Private _lblCharaStatus As Label
     Private _btnCharaActions As Button
+    Private _btnCharaChat As Button
     Private _charaActionsMenu As ContextMenuStrip
     Private _actionCharaRedownload As ToolStripMenuItem
     Private _actionCharaDelete As ToolStripMenuItem
@@ -1619,7 +1620,7 @@ Partial Public Class MainForm
         Dim networkContent As Panel = Nothing
         Dim networkCard = CreateSettingsCard(
             "Network identity",
-            "A Network UID and Terminal ID are required for supported online features. Your nickname is optional.",
+            "Online features require a Network UID and Terminal ID. Chara-Den chat also requires a nickname.",
             358,
             "full",
             networkContent)
@@ -1664,7 +1665,7 @@ Partial Public Class MainForm
         _txtCurrentNickname = New TextBox With {
             .Name = "txtCurrentNickname",
             .ReadOnly = True,
-            .AccessibleDescription = "Choose Update network identity to set or clear your nickname."
+            .AccessibleDescription = "Chara-Den chat requires a nickname. Choose Update network identity to set it."
         }
         For Each warning In New Label() {lblInvalidUID, lblInvalidTID}
             warning.AutoSize = False
@@ -2172,13 +2173,18 @@ Partial Public Class MainForm
         _charaLibraryGrid.Controls.Add(GroupBox10, 0, 0)
         BuildCharacterListHost(GroupBox10, ListViewCharaDen, lblCharadenTotalCount, _txtCharaSearch, "Search Chara-Den")
 
+        _btnCharaChat = CompactUiTheme.CreateCompactButton("Join chat room")
+        _btnCharaChat.Name = "btnCharaDenChat"
+        _btnCharaChat.Size = New Size(180, 46)
+        _btnCharaChat.Margin = New Padding(8, 0, 0, 4)
+        AddHandler _btnCharaChat.Click, AddressOf JoinCharaDenChat_Click
         Dim detailPanel = BuildCharacterDetailPanel(
             _lblCharaTitle,
             _lblCharaMetadata,
             _lblCharaStatus,
             btnCharaDenLaunch,
             _btnCharaActions,
-            "Chara-Den details")
+            "Chara-Den details", chatButton:=_btnCharaChat)
         detailPanel.Margin = New Padding(6, 0, 0, 0)
         _charaLibraryGrid.Controls.Add(detailPanel, 1, 0)
         BuildCharaActionsMenu()
@@ -2234,7 +2240,8 @@ Partial Public Class MainForm
         launchButton As Button,
         ByRef actionsButton As Button,
         heading As String,
-        Optional launcherSelector As Control = Nothing) As Control
+        Optional launcherSelector As Control = Nothing,
+        Optional chatButton As Button = Nothing) As Control
 
         titleLabel = New Label With {
             .AutoEllipsis = True,
@@ -2272,7 +2279,14 @@ Partial Public Class MainForm
             .Padding = New Padding(0),
             .WrapContents = False
         }
-        actions.Controls.AddRange(New Control() {launchButton, actionsButton})
+        actions.Controls.Add(launchButton)
+        If chatButton IsNot Nothing Then
+            actions.FlowDirection = FlowDirection.LeftToRight
+            actions.WrapContents = True
+            actions.Controls.Add(chatButton)
+            actions.SetFlowBreak(chatButton, True)
+        End If
+        actions.Controls.Add(actionsButton)
 
         Dim hasLauncherSelector = launcherSelector IsNot Nothing
         Dim layout As New TableLayoutPanel With {
@@ -3402,6 +3416,8 @@ Partial Public Class MainForm
         CompactUiTheme.SetStatusBadge(_lblCharaStatus, "No selection", False)
         btnCharaDenLaunch.Text = "Play / Download"
         btnCharaDenLaunch.Enabled = False
+        _btnCharaChat.Enabled = False
+        SetActionGuidance(_btnCharaChat, "Select a Chara-Den to join a chat room.")
         _btnCharaActions.Enabled = False
         _actionCharaRedownload.Enabled = False
         _actionCharaDelete.Enabled = False
@@ -3419,6 +3435,10 @@ Partial Public Class MainForm
         Dim downloadStatus = GetCharaDownloadStatus(item)
         _lblCharaTitle.Text = item.ENTitle
         _lblCharaMetadata.Text = BuildCharacterMetadata(item.JPTitle, item.AFDName)
+        Dim chatProblem = CharaDenChat.IdentityProblem(NetworkUID, TerminalID, Nickname)
+        If chatProblem IsNot Nothing Then _lblCharaMetadata.Text &= Environment.NewLine & chatProblem
+        _btnCharaChat.Enabled = chatProblem Is Nothing AndAlso isOnline AndAlso Not _chatBusy AndAlso Not IsCharaDownloadBusy(item)
+        SetActionGuidance(_btnCharaChat, If(chatProblem, "Choose a room and join with this avatar."))
         If downloadStatus IsNot Nothing AndAlso downloadStatus.State <> LibraryDownloadState.Failed Then
             CompactUiTheme.SetStatusBadge(_lblCharaStatus, DownloadStateText(downloadStatus), False)
             _lblCharaStatus.ForeColor = CompactUiTheme.Accent

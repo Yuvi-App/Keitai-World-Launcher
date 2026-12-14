@@ -292,8 +292,15 @@ Partial Public Class MainForm
             End Sub)
     End Sub
 
-    Private Sub QueueCharaDenDownload(item As CharaDen, destinationPath As String)
-        QueueLibraryDownload(
+    Private ReadOnly _charaDownloads As New Dictionary(Of String, Task(Of Boolean))(StringComparer.OrdinalIgnoreCase)
+
+    Private Function QueueCharaDenDownload(item As CharaDen, destinationPath As String) As Task(Of Boolean)
+        Dim existing As Task(Of Boolean) = Nothing
+        If _charaDownloads.TryGetValue(item.AFDName, existing) Then Return existing
+
+        Dim completion As New TaskCompletionSource(Of Boolean)(TaskCreationOptions.RunContinuationsAsynchronously)
+        _charaDownloads.Add(item.AFDName, completion.Task)
+        Dim queued = QueueLibraryDownload(
             CharaDownloadQueueKey(item),
             item.ENTitle,
             Async Function(progress)
@@ -302,6 +309,8 @@ Partial Public Class MainForm
                 If Not File.Exists(destinationPath) Then Throw New InvalidDataException("The downloaded Chara-Den file is missing.")
             End Function,
             Sub(succeeded, failureMessage)
+                _charaDownloads.Remove(item.AFDName)
+                completion.TrySetResult(succeeded)
                 HighlightCharaDen()
                 If succeeded Then
                     NotificationManager.ShowSuccess(Me, "Download complete", $"'{item.ENTitle}' is ready to use.")
@@ -309,7 +318,12 @@ Partial Public Class MainForm
                     NotificationManager.ShowFailure(Me, "Download failed", $"'{item.ENTitle}' could not be downloaded.")
                 End If
             End Sub)
-    End Sub
+        If Not queued Then
+            _charaDownloads.Remove(item.AFDName)
+            completion.TrySetResult(False)
+        End If
+        Return completion.Task
+    End Function
 
     Private Function IsCurrentlySelectedGame(game As Game) As Boolean
         If game Is Nothing OrElse ListViewGames.SelectedItems.Count <> 1 Then Return False

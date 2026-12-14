@@ -54,6 +54,10 @@
       <DependentUpon>MainForm.vb</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="MainForm.CharaDenChat.vb">
+      <DependentUpon>MainForm.vb</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="MainForm.GameInformation.vb">
       <DependentUpon>MainForm.vb</DependentUpon>
       <SubType>Code</SubType>
@@ -66,6 +70,7 @@
          already owns the MainForm resource name. -->
     <EmbeddedResource Remove="MainForm.Accessibility.resx" />
     <EmbeddedResource Remove="MainForm.AppSelection.resx" />
+    <EmbeddedResource Remove="MainForm.CharaDenChat.resx" />
     <EmbeddedResource Remove="MainForm.GameInformation.resx" />
   </ItemGroup>
 

@@ -391,7 +391,7 @@ Public Class UIDialogManager
             _networkUidTextBox = CreateTextBox(currentNetworkUid, "Network UID")
             _terminalIdTextBox = CreateTextBox(currentTerminalId, "Terminal ID")
             _nicknameTextBox = CreateTextBox(currentNickname, "Nickname")
-            _nicknameTextBox.AccessibleDescription = "Optional. Leave blank to clear your nickname."
+            _nicknameTextBox.AccessibleDescription = "Required for Chara-Den chat. Use up to 24 characters."
             _validationLabel = New Label With {
                 .Dock = DockStyle.Fill,
                 .Font = FixedLayout.CreateFont("Segoe UI", 8.5F, FontStyle.Bold),
@@ -405,7 +405,7 @@ Public Class UIDialogManager
             formLayout.Controls.Add(_networkUidTextBox, 0, 2)
             formLayout.Controls.Add(tidLabel, 0, 3)
             formLayout.Controls.Add(_terminalIdTextBox, 0, 4)
-            formLayout.Controls.Add(CreateFieldLabel("Nickname (optional)"), 0, 5)
+            formLayout.Controls.Add(CreateFieldLabel("Nickname"), 0, 5)
             formLayout.Controls.Add(_nicknameTextBox, 0, 6)
             formLayout.Controls.Add(_validationLabel, 0, 7)
             ContentHost.Controls.Add(formLayout)
@@ -445,6 +445,82 @@ Public Class UIDialogManager
                 .Text = value
             }
         End Function
+    End Class
+
+    Friend Function ChooseCharaDenRoom(owner As Form, joinDescription As String, Optional notice As String = Nothing) As Integer
+        Using dialog As New CharaDenRoomDialog(joinDescription, notice)
+            If ShowOwnedDialog(dialog, owner) = DialogResult.OK Then Return dialog.SelectedRoom.Room
+            Return 0
+        End Using
+    End Function
+
+    Private NotInheritable Class CharaDenRoomDialog
+        Inherits CompactCustomDialogForm
+
+        Private ReadOnly rooms As New ListView With {
+            .View = View.Details, .FullRowSelect = True, .HideSelection = False, .MultiSelect = False,
+            .Dock = DockStyle.Fill, .AccessibleName = "Chat rooms", .HeaderStyle = ColumnHeaderStyle.Nonclickable
+        }
+        Private ReadOnly status As New Label With {.Dock = DockStyle.Top, .Height = 42, .UseMnemonic = False}
+        Private ReadOnly joinButton As Button
+        Private ReadOnly refreshButton As Button = CompactUiTheme.CreateCompactButton("Refresh")
+        Private ReadOnly lifetime As New Threading.CancellationTokenSource()
+        Private ReadOnly caption As String
+
+        Public ReadOnly Property SelectedRoom As CharaDenRoom
+            Get
+                If rooms.SelectedItems.Count = 0 Then Return Nothing
+                Return DirectCast(rooms.SelectedItems(0).Tag, CharaDenRoom)
+            End Get
+        End Property
+
+        Public Sub New(joinDescription As String, notice As String)
+            MyBase.New("Chara-Den chat rooms", 480, 410, CompactDialogTone.Information)
+            caption = $"{joinDescription}{Environment.NewLine}Missing avatars will download automatically."
+            rooms.Columns.Add("Room", 156)
+            rooms.Columns.Add("Participants", 130)
+            rooms.Columns.Add("Status", 114)
+            ContentHost.Controls.Add(rooms)
+            ContentHost.Controls.Add(status)
+            joinButton = ConfigureActions("Join room", DialogResult.OK, "Cancel")
+            joinButton.Enabled = False
+            refreshButton.SetBounds(18, 14, 100, 34)
+            FooterHost.Controls.Add(refreshButton)
+            AddHandler rooms.SelectedIndexChanged, Sub() joinButton.Enabled = SelectedRoom IsNot Nothing AndAlso Not SelectedRoom.IsFull
+            AddHandler rooms.ItemActivate, Sub() joinButton.PerformClick()
+            AddHandler refreshButton.Click, Sub() LoadRooms()
+            AddHandler Shown, Sub() LoadRooms(notice)
+            AddHandler FormClosed, Sub()
+                                       lifetime.Cancel()
+                                       lifetime.Dispose()
+                                   End Sub
+        End Sub
+
+        Private Async Sub LoadRooms(Optional notice As String = Nothing)
+            Dim previous = SelectedRoom?.Room
+            Dim token = lifetime.Token
+            refreshButton.Enabled = False
+            joinButton.Enabled = False
+            rooms.Items.Clear()
+            status.Text = "Loading chat rooms…"
+            Try
+                Dim available = Await CharaDenChat.RoomsAsync(token)
+                If token.IsCancellationRequested Then Return
+                For Each room In available
+                    Dim row As New ListViewItem({$"Room {room.Room}", $"{room.Participants} / {room.Capacity}",
+                                                If(room.IsFull, "Full", "Available")}) With {.Tag = room}
+                    If room.IsFull Then row.ForeColor = CompactUiTheme.TextSecondary
+                    rooms.Items.Add(row)
+                    If previous = room.Room Then row.Selected = True
+                Next
+                status.Text = If(available.Length = 0, "No rooms are currently available.", If(notice, caption))
+                rooms.Focus()
+            Catch ex As Exception
+                If Not token.IsCancellationRequested Then status.Text = "Could not load chat rooms. Check your connection and select Refresh."
+            Finally
+                If Not token.IsCancellationRequested Then refreshButton.Enabled = True
+            End Try
+        End Sub
     End Class
 
     Private NotInheritable Class CompactChoiceDialog

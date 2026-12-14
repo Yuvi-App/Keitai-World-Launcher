@@ -153,6 +153,8 @@ Partial Public Class MainForm
         _cbxMachiCharaLauncher.TabIndex = 2
         chkboxMachiCharaLocalEmulator.TabIndex = 3
         ConfigureCharacterTabOrder(_charaLibraryGrid, GroupBox10, _txtCharaSearch, ListViewCharaDen, btnCharaDenLaunch, _btnCharaActions)
+        _btnCharaChat.TabIndex = 1
+        _btnCharaActions.TabIndex = 2
 
         _settingsNavigation.TabIndex = 0
         For Each page In _settingsPages

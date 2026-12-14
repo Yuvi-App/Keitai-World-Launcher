@@ -2072,11 +2072,16 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the command: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
+        Friend Shared Function CharaDenDesktopPath(folder As String, executable As String) As String
+            Dim baseDir = AppDomain.CurrentDomain.BaseDirectory
+            Dim desktopDir = Path.GetFullPath(folder, baseDir)
+            Return Path.GetFullPath(executable, If(String.IsNullOrEmpty(Path.GetDirectoryName(executable)), desktopDir, baseDir))
+        End Function
+
         Public Sub LaunchCustomCharaDenCommand(CharaDenPath As String, CharaDenEXE As String, AFDFile As String)
             Try
                 Dim baseDir = AppDomain.CurrentDomain.BaseDirectory
-                Dim desktopDir = Path.GetFullPath(CharaDenPath, baseDir)
-                Dim desktopPath = Path.GetFullPath(CharaDenEXE, If(String.IsNullOrEmpty(Path.GetDirectoryName(CharaDenEXE)), desktopDir, baseDir))
+                Dim desktopPath = CharaDenDesktopPath(CharaDenPath, CharaDenEXE)
                 Dim afdPath = Path.GetFullPath(AFDFile, baseDir)
                 If Not File.Exists(afdPath) Then
                     Throw New FileNotFoundException($"The selected AFD file was not found: {afdPath}")

@@ -134,6 +134,7 @@ Public Class MainForm
 
     ' FORM Close/Load
     Private Sub MainForm_Closing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        _chatLifetime.Cancel()
         CancelKeitaiWikiLookup(True)
         ProcessManager.StopMonitoring()
         vibrationManager.StopMonitoring()
@@ -1258,7 +1259,7 @@ Public Class MainForm
                 "Cancel")
             If result = DialogResult.Yes Then
                 Logger.LogInfo($"Queueing download for {selectedCharaDen.DownloadURL}")
-                QueueCharaDenDownload(selectedCharaDen, downloadFilePath)
+                Dim pending = QueueCharaDenDownload(selectedCharaDen, downloadFilePath)
             End If
             UpdateCharaDenSelectionState(selectedCharaDen)
         End If
@@ -2624,6 +2625,7 @@ Public Class MainForm
         txtCurrentUID.Text = NetworkUID
         txtCurrentTID.Text = TerminalID
         _txtCurrentNickname.Text = Nickname
+        RefreshCharaChatSelection()
         lblInvalidUID.Visible = String.IsNullOrWhiteSpace(NetworkUID) OrElse String.Equals(NetworkUID, "NULLGWDOCOMO", StringComparison.OrdinalIgnoreCase)
         lblInvalidTID.Visible = String.IsNullOrWhiteSpace(TerminalID) OrElse String.Equals(TerminalID, "123456789ABCDEF", StringComparison.OrdinalIgnoreCase)
     End Sub
