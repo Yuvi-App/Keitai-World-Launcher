@@ -98,6 +98,7 @@ Public Class MainForm
     Public DefaultFlashSDK As String
     Public NetworkUID As String
     Public TerminalID As String
+    Public Nickname As String = String.Empty
     Public DOJApath As String
     Public DOJAEXE As String
     Public DOJAHideUI As Boolean
@@ -200,8 +201,7 @@ Public Class MainForm
         ApplyKeitaiWikiSettingFromConfig()
         ConfigureMachiCharaLauncherSelection()
 
-        ' Get NetworkUID & TerminalID Config
-        AppLoadManager.LoadNetworkUIDTerminaID()
+        AppLoadManager.LoadNetworkIdentity()
 
         ' Check Policy Agreement
         If PolicyAgreement = False Then
@@ -2599,32 +2599,33 @@ Public Class MainForm
     Private Sub btnUpdateNetworkUID_Click(sender As Object, e As EventArgs) Handles btnUpdateNetworkUID.Click
         Dim newNetworkUID = NetworkUID
         Dim newTerminalID = TerminalID
-        If UIDialogManager.ShowNetworkIdentityDialog(
-            Me,
-            NetworkUID,
-            TerminalID,
-            newNetworkUID,
-            newTerminalID) <> DialogResult.OK Then Return
+        Dim newNickname = Nickname
+        If UIDialogManager.ShowNetworkIdentityDialog(Me, newNetworkUID, newTerminalID, newNickname) <> DialogResult.OK Then Return
 
-        configManager.UpdateNetworkAndTerminalIDSetting(newNetworkUID, newTerminalID)
+        Try
+            configManager.SaveNetworkIdentity(NetworkUIDTxtFile, newNetworkUID, newTerminalID, newNickname)
+        Catch ex As Exception
+            Logger.LogError("Failed to save network identity.", ex)
+            UIDialogManager.ShowError(Me, "Could not save network identity", ex.Message)
+            Return
+        End Try
+
+        Dim nicknameOnly = newNickname <> Nickname AndAlso newNetworkUID = NetworkUID AndAlso newTerminalID = TerminalID
         NetworkUID = newNetworkUID
         TerminalID = newTerminalID
-        FillCurrenttUIDLabel()
-        UtilManager.PatchTerminalAndUidInExe(DOJAEXE, 2291784, TerminalID, NetworkUID, cbxDojaSDK.SelectedItem?.ToString())
+        Nickname = newNickname
+        RefreshNetworkIdentity()
+        Logger.LogInfo("Network identity saved.")
+        If Not nicknameOnly Then
+            UtilManager.PatchTerminalAndUidInExe(DOJAEXE, 2291784, TerminalID, NetworkUID, cbxDojaSDK.SelectedItem?.ToString())
+        End If
     End Sub
-    Private Sub FillCurrenttUIDLabel()
-        txtCurrentUID.Text = $"{NetworkUID}"
-        If txtCurrentUID.Text = "" Or txtCurrentUID.Text.ToUpper = "NULLGWDOCOMO" Then
-            lblInvalidUID.Visible = True
-        Else
-            lblInvalidUID.Visible = False
-        End If
-        txtCurrentTID.Text = $"{TerminalID}"
-        If txtCurrentTID.Text = "" Or txtCurrentTID.Text.ToUpper = "123456789ABCDEF" Then
-            lblInvalidTID.Visible = True
-        Else
-            lblInvalidTID.Visible = False
-        End If
+    Private Sub RefreshNetworkIdentity()
+        txtCurrentUID.Text = NetworkUID
+        txtCurrentTID.Text = TerminalID
+        _txtCurrentNickname.Text = Nickname
+        lblInvalidUID.Visible = String.IsNullOrWhiteSpace(NetworkUID) OrElse String.Equals(NetworkUID, "NULLGWDOCOMO", StringComparison.OrdinalIgnoreCase)
+        lblInvalidTID.Visible = String.IsNullOrWhiteSpace(TerminalID) OrElse String.Equals(TerminalID, "123456789ABCDEF", StringComparison.OrdinalIgnoreCase)
     End Sub
     Private Sub btnSaveDataManagement_Click(sender As Object, e As EventArgs) Handles btnSaveDataManagement.Click
         SaveDataManagerForm.ShowDialog()
@@ -2703,7 +2704,7 @@ Public Class MainForm
         If MaterialTabControl1.SelectedTab Is tpStats Then
             LoadPlaytimesToListView()
         ElseIf MaterialTabControl1.SelectedTab Is tpConfig Then
-            FillCurrenttUIDLabel()
+            RefreshNetworkIdentity()
         ElseIf _tpPopular IsNot Nothing AndAlso MaterialTabControl1.SelectedTab Is _tpPopular Then
             Await LoadPopularAppsAsync()
         End If

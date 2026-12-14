@@ -69,41 +69,23 @@ Namespace My.Managers
                 MessageBox.Show("There was an error loading the appconfig.xml values. Please get a new appconfig and try again.")
             End Try
         End Sub
-        Public Shared Sub LoadNetworkUIDTerminaID()
-            Dim defaultNetworkUID As String = "NULLGWDOCOMO"
-            Dim defaultTerminalID As String = "123456789ABCDEF"
-
-            ' Create file if missing
-            If Not File.Exists(MainForm.NetworkUIDTxtFile) Then
-                File.WriteAllLines(MainForm.NetworkUIDTxtFile, {defaultNetworkUID, defaultTerminalID})
-            End If
-            Dim lines As New List(Of String)(File.ReadAllLines(MainForm.NetworkUIDTxtFile))
+        Public Shared Sub LoadNetworkIdentity()
+            Dim lines = ConfigManager.ReadNetworkIdentityLines(MainForm.NetworkUIDTxtFile)
             Dim needsWriteBack As Boolean = False
-            ' Ensure at least 2 lines (legacy upgrade)
-            While lines.Count < 2
-                lines.Add(String.Empty)
-                needsWriteBack = True
-            End While
-            ' Line 1: Network UID
-            If Not String.IsNullOrWhiteSpace(lines(0)) Then
-                MainForm.NetworkUID = lines(0).Trim()
-            Else
-                MainForm.NetworkUID = defaultNetworkUID
-                lines(0) = defaultNetworkUID
+
+            If String.IsNullOrWhiteSpace(lines(0)) Then
+                lines(0) = "NULLGWDOCOMO"
                 needsWriteBack = True
             End If
-            ' Line 2: Terminal ID
-            If Not String.IsNullOrWhiteSpace(lines(1)) Then
-                MainForm.TerminalID = lines(1).Trim()
-            Else
-                MainForm.TerminalID = defaultTerminalID
-                lines(1) = defaultTerminalID
+            If String.IsNullOrWhiteSpace(lines(1)) Then
+                lines(1) = "123456789ABCDEF"
                 needsWriteBack = True
             End If
-            ' Write back only if we fixed something
-            If needsWriteBack Then
-                File.WriteAllLines(MainForm.NetworkUIDTxtFile, lines)
-            End If
+            If needsWriteBack Then File.WriteAllLines(MainForm.NetworkUIDTxtFile, lines)
+
+            MainForm.NetworkUID = lines(0).Trim()
+            MainForm.TerminalID = lines(1).Trim()
+            MainForm.Nickname = lines(2).Trim()
         End Sub
 
         'Migration Script for older AppName

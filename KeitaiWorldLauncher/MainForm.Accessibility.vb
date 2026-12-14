@@ -115,7 +115,7 @@ Partial Public Class MainForm
         SetAccessible(cbxSJMEScaling, "SquirrelJME scaling", "Choose the SquirrelJME display scale.")
         SetAccessible(btnSJMEUpdate, "Update SquirrelJME", "Open the updater for the installed SquirrelJME SDK.")
         SetAccessible(btnReMEXALaunchGUI, "Launch ReMEXA GUI", "Open the ReMEXA interface to configure keybinds, controllers, graphics, and other settings.")
-        SetAccessible(btnUpdateNetworkUID, "Update network identity", "Change the Network UID and Terminal ID used by supported online apps.")
+        SetAccessible(btnUpdateNetworkUID, "Update network identity", "Change your Network UID, Terminal ID, or optional nickname.")
         SetAccessible(btnVisitKeitaiArchive, "Visit Keitai Archive", "Open the Keitai Archive website in your default browser.")
 
         SetGuidance(cbxSJMELaunchOption, "Choose SpringCoat or Hosted;")

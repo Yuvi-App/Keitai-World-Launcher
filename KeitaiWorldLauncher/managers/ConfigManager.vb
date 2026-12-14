@@ -210,49 +210,23 @@ Namespace My.Managers
             UpdateSetting(settingName, selectedSDK)
         End Sub
 
-        ' Update Network UID and Terminal ID settings
-        Public Sub UpdateNetworkAndTerminalIDSetting(NewNetworkUID As String, NewTerminalID As String)
-            Try
-                Dim currentNetworkUID As String = MainForm.NetworkUID
-                Dim currentTerminalID As String = MainForm.TerminalID
-                Dim networkUID As String = If(String.IsNullOrWhiteSpace(NewNetworkUID), currentNetworkUID, NewNetworkUID.Trim())
-                Dim terminalID As String = If(String.IsNullOrWhiteSpace(NewTerminalID), currentTerminalID, NewTerminalID.Trim())
-                Dim lines As New List(Of String)
+        Friend Shared Function ReadNetworkIdentityLines(filePath As String) As List(Of String)
+            Dim lines As New List(Of String)
+            If File.Exists(filePath) Then lines.AddRange(File.ReadAllLines(filePath))
 
-                ' Load existing config if present
-                If File.Exists(MainForm.NetworkUIDTxtFile) Then
-                    lines.AddRange(File.ReadAllLines(MainForm.NetworkUIDTxtFile))
-                End If
+            ' Older files contain just the UID and terminal ID. The optional nickname is line 3.
+            While lines.Count < 3
+                lines.Add(String.Empty)
+            End While
+            Return lines
+        End Function
 
-                ' Ensure file has two lines
-                While lines.Count < 2
-                    lines.Add(String.Empty)
-                End While
-
-                ' Line 1 = Network UID
-                lines(0) = networkUID
-
-                ' Line 2 = Terminal ID
-                lines(1) = terminalID
-
-                File.WriteAllLines(MainForm.NetworkUIDTxtFile, lines)
-
-                logger.Logger.LogInfo(
-                    $"Updated NetworkUID from '{currentNetworkUID}' to '{networkUID}', " &
-                    $"TerminalID from '{currentTerminalID}' to '{terminalID}'"
-                )
-
-            Catch ex As Exception
-                MessageBox.Show(
-                    $"Failed to update Network/Terminal ID settings: {ex.Message}",
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                )
-                logger.Logger.LogError(
-                    $"Failed to update Network/Terminal ID settings: {ex.Message}"
-                )
-            End Try
+        Public Sub SaveNetworkIdentity(filePath As String, networkUID As String, terminalID As String, nickname As String)
+            Dim lines = ReadNetworkIdentityLines(filePath)
+            lines(0) = networkUID
+            lines(1) = terminalID
+            lines(2) = If(nickname, String.Empty)
+            File.WriteAllLines(filePath, lines)
         End Sub
     End Class
 End Namespace

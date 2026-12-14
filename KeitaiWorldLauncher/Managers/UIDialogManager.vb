@@ -89,16 +89,16 @@ Public Class UIDialogManager
 
     Public Function ShowNetworkIdentityDialog(
         owner As Form,
-        currentNetworkUid As String,
-        currentTerminalId As String,
         ByRef networkUid As String,
-        ByRef terminalId As String
+        ByRef terminalId As String,
+        ByRef nickname As String
     ) As DialogResult
-        Using dialog As New CompactNetworkIdentityDialog(currentNetworkUid, currentTerminalId)
+        Using dialog As New CompactNetworkIdentityDialog(networkUid, terminalId, nickname)
             Dim result = ShowOwnedDialog(dialog, owner)
             If result = DialogResult.OK Then
                 networkUid = dialog.NetworkUid.Trim().ToUpperInvariant()
                 terminalId = dialog.TerminalId.Trim().ToUpperInvariant()
+                nickname = dialog.Nickname.ReplaceLineEndings(" ").Trim()
             End If
             Return result
         End Using
@@ -331,6 +331,7 @@ Public Class UIDialogManager
 
         Private ReadOnly _networkUidTextBox As TextBox
         Private ReadOnly _terminalIdTextBox As TextBox
+        Private ReadOnly _nicknameTextBox As TextBox
         Private ReadOnly _validationLabel As Label
 
         Public ReadOnly Property NetworkUid As String
@@ -345,22 +346,28 @@ Public Class UIDialogManager
             End Get
         End Property
 
-        Public Sub New(currentNetworkUid As String, currentTerminalId As String)
-            MyBase.New("Network identity", 560, 390, CompactDialogTone.Information)
+        Public ReadOnly Property Nickname As String
+            Get
+                Return _nicknameTextBox.Text
+            End Get
+        End Property
+
+        Public Sub New(currentNetworkUid As String, currentTerminalId As String, currentNickname As String)
+            MyBase.New("Network identity", 560, 448, CompactDialogTone.Information)
 
             Dim formLayout As New TableLayoutPanel With {
                 .BackColor = CompactUiTheme.Surface,
                 .ColumnCount = 1,
                 .Dock = DockStyle.Fill,
                 .Margin = New Padding(0),
-                .RowCount = 6
+                .RowCount = 8
             }
             formLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
             formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 68.0F))
-            formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F))
-            formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
-            formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F))
-            formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
+            For field = 1 To 3
+                formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F))
+                formLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
+            Next
             formLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
             Dim instructions As New LinkLabel With {
@@ -383,11 +390,13 @@ Public Class UIDialogManager
             Dim tidLabel = CreateFieldLabel("Terminal ID")
             _networkUidTextBox = CreateTextBox(currentNetworkUid, "Network UID")
             _terminalIdTextBox = CreateTextBox(currentTerminalId, "Terminal ID")
+            _nicknameTextBox = CreateTextBox(currentNickname, "Nickname")
+            _nicknameTextBox.AccessibleDescription = "Optional. Leave blank to clear your nickname."
             _validationLabel = New Label With {
                 .Dock = DockStyle.Fill,
                 .Font = FixedLayout.CreateFont("Segoe UI", 8.5F, FontStyle.Bold),
                 .ForeColor = CompactUiTheme.Danger,
-                .Text = "Both values are required.",
+                .Text = "Network UID and Terminal ID are required.",
                 .TextAlign = ContentAlignment.MiddleLeft,
                 .Visible = False
             }
@@ -396,7 +405,9 @@ Public Class UIDialogManager
             formLayout.Controls.Add(_networkUidTextBox, 0, 2)
             formLayout.Controls.Add(tidLabel, 0, 3)
             formLayout.Controls.Add(_terminalIdTextBox, 0, 4)
-            formLayout.Controls.Add(_validationLabel, 0, 5)
+            formLayout.Controls.Add(CreateFieldLabel("Nickname (optional)"), 0, 5)
+            formLayout.Controls.Add(_nicknameTextBox, 0, 6)
+            formLayout.Controls.Add(_validationLabel, 0, 7)
             ContentHost.Controls.Add(formLayout)
 
             Dim saveButton = ConfigureActions("Save identity", DialogResult.None, "Cancel")

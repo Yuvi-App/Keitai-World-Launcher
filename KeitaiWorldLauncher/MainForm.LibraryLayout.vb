@@ -83,6 +83,7 @@ Partial Public Class MainForm
 
     Private _settingsNavigation As ListBox
     Private _settingsPages As List(Of Panel)
+    Private _txtCurrentNickname As TextBox
     Private _cbxFlashWindowScale As ComboBox
     Private _cbxGameTitleLanguage As ComboBox
     Private _applyingGameTitleLanguageSetting As Boolean
@@ -1618,8 +1619,8 @@ Partial Public Class MainForm
         Dim networkContent As Panel = Nothing
         Dim networkCard = CreateSettingsCard(
             "Network identity",
-            "A Network UID and Terminal ID are required for supported online features.",
-            320,
+            "A Network UID and Terminal ID are required for supported online features. Your nickname is optional.",
+            358,
             "full",
             networkContent)
         Dim networkForm As New TableLayoutPanel With {
@@ -1628,12 +1629,13 @@ Partial Public Class MainForm
             .Dock = DockStyle.Fill,
             .Margin = New Padding(0),
             .Padding = New Padding(0),
-            .RowCount = 5
+            .RowCount = 6
         }
         networkForm.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 130.0F))
         networkForm.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 310.0F))
         networkForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
+        networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
         networkForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 34.0F))
@@ -1657,12 +1659,13 @@ Partial Public Class MainForm
         networkForm.Controls.Add(identityHelp, 0, 0)
         networkForm.SetColumnSpan(identityHelp, 3)
 
-        PrepareSettingsInput(txtCurrentUID)
-        PrepareSettingsInput(txtCurrentTID)
-        txtCurrentUID.AccessibleName = "Network UID"
         txtCurrentUID.AccessibleDescription = "The Network UID used by supported online apps."
-        txtCurrentTID.AccessibleName = "Terminal ID"
         txtCurrentTID.AccessibleDescription = "The Terminal ID used by supported online apps."
+        _txtCurrentNickname = New TextBox With {
+            .Name = "txtCurrentNickname",
+            .ReadOnly = True,
+            .AccessibleDescription = "Choose Update network identity to set or clear your nickname."
+        }
         For Each warning In New Label() {lblInvalidUID, lblInvalidTID}
             warning.AutoSize = False
             warning.Dock = DockStyle.Fill
@@ -1671,20 +1674,17 @@ Partial Public Class MainForm
             warning.Margin = New Padding(10, 0, 4, 0)
             warning.TextAlign = ContentAlignment.MiddleLeft
         Next
-        networkForm.Controls.Add(CreateSettingsFieldLabel("Network UID"), 0, 1)
-        networkForm.Controls.Add(txtCurrentUID, 1, 1)
+        AddSettingsField(networkForm, 1, "Network UID", txtCurrentUID)
         networkForm.Controls.Add(lblInvalidUID, 2, 1)
-        networkForm.Controls.Add(CreateSettingsFieldLabel("Terminal ID"), 0, 2)
-        networkForm.Controls.Add(txtCurrentTID, 1, 2)
+        AddSettingsField(networkForm, 2, "Terminal ID", txtCurrentTID)
         networkForm.Controls.Add(lblInvalidTID, 2, 2)
-        PrepareSettingsInput(chkboxNetworkModifyURLS)
-        networkForm.Controls.Add(chkboxNetworkModifyURLS, 0, 3)
-        networkForm.SetColumnSpan(chkboxNetworkModifyURLS, 3)
+        AddSettingsField(networkForm, 3, "Nickname", _txtCurrentNickname)
+        AddSettingsCheck(networkForm, 4, chkboxNetworkModifyURLS)
         btnUpdateNetworkUID.Text = "Update network identity"
         StyleSettingsButton(btnUpdateNetworkUID, True)
         btnUpdateNetworkUID.Width = 220
         btnUpdateNetworkUID.Margin = New Padding(4, 4, 4, 4)
-        networkForm.Controls.Add(btnUpdateNetworkUID, 1, 4)
+        networkForm.Controls.Add(btnUpdateNetworkUID, 1, 5)
         networkContent.Controls.Add(networkForm)
         flow.Controls.Add(networkCard)
         ResizeSettingsCards(flow)
