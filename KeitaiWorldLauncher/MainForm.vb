@@ -346,6 +346,8 @@ Public Class MainForm
         cbxFilterType.SelectedIndex = 0
         cbxShaderGlassScaling.SelectedIndex = 2
         ApplySquirrelJmeSettingsFromConfig()
+        Dim flashScaleIndex = _cbxFlashWindowScale.FindStringExact(config("FlashWindowScale").Trim())
+        _cbxFlashWindowScale.SelectedIndex = If(flashScaleIndex >= 0, flashScaleIndex, 2)
         cbxInternalRenderingResolution.SelectedIndex = 1
         cbxOpenDojaAudioType.SelectedIndex = 0
         cbxOpenDojaFontType.SelectedIndex = 0
@@ -423,7 +425,7 @@ Public Class MainForm
         (cbxAirEdgeSDK, GetConfiguredDefaultSdk(DefaultAIREDGESDK, "freej2me"), {"kemnnx64", "freej2me", "remexa"}),
         (cbxEZWebEZPlusSDK, GetConfiguredDefaultSdk(DefaultEZWEBEZPLUSSDK, "freej2me"), {"freej2me", "remexa"}),
         (cbxEZWebBREWSDK, GetConfiguredDefaultSdk(DefaultEZWEBEZBREWSDK, "coldbrew"), {"coldbrew"}),
-        (cbxFlashSDK, GetConfiguredDefaultSdk(DefaultFlashSDK, "FlashPlayer"), {"flash"})
+        (cbxFlashSDK, GetConfiguredDefaultSdk(DefaultFlashSDK, "ruffle"), {"ruffle"})
     }
 
         ' Get SDK folders on background thread
@@ -1978,7 +1980,7 @@ Public Class MainForm
         Dim selectedSDK As String = cbxFlashSDK.SelectedItem.ToString()
         SaveDefaultSdkSelection("DefaultFlashSDK", selectedSDK)
         FlashPlayerpath = Path.Combine(ToolsFolder, selectedSDK)
-        FlashPlayerEXE = Path.Combine(FlashPlayerpath, "FlashPlayer.exe")
+        FlashPlayerEXE = Path.Combine(FlashPlayerpath, "ruffle_desktop.exe")
     End Sub
     Private Async Sub cbxGameControllers_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cbxGameControllers.SelectedIndexChanged
         Dim selectedName = cbxGameControllers.SelectedItem?.ToString()
@@ -2510,8 +2512,8 @@ Public Class MainForm
                     Await utilManager.LaunchCustomBREWGameCommand(EZWEBEZBREWpath, EZWEBEZBREWEXE, CurrentSelectedGameJAM)
 
                 Case "flash"
-                    Logger.LogInfo("Launching game using flash Player.")
-                    utilManager.LaunchCustomFLASHGameCommand(FlashPlayerpath, FlashPlayerEXE, CurrentSelectedGameJAM)
+                    Logger.LogInfo("Launching game using Ruffle.")
+                    utilManager.LaunchCustomFLASHGameCommand(FlashPlayerpath, FlashPlayerEXE, CurrentSelectedGameJAM, _cbxFlashWindowScale.SelectedIndex + 1)
                     Logger.LogInfo($"Launched with: flashPath={FlashPlayerpath}, flashEXE={FlashPlayerEXE}, SWFPath={CurrentSelectedGameJAM}")
 
                 Case Else

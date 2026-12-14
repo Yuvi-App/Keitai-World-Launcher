@@ -83,6 +83,7 @@ Partial Public Class MainForm
 
     Private _settingsNavigation As ListBox
     Private _settingsPages As List(Of Panel)
+    Private _cbxFlashWindowScale As ComboBox
     Private _cbxGameTitleLanguage As ComboBox
     Private _applyingGameTitleLanguageSetting As Boolean
     Private _chkHideOriginalApps As CheckBox
@@ -1583,10 +1584,29 @@ Partial Public Class MainForm
         remexaActions.SetColumnSpan(remexaHint, 2)
         remexaContent.Controls.Add(remexaActions)
 
+        Dim ruffleContent As Panel = Nothing
+        Dim ruffleCard = CreateSettingsCard(
+            "Ruffle",
+            "Set the initial window size for Flash apps.",
+            120,
+            "half",
+            ruffleContent)
+        Dim ruffleForm = CreateSettingsForm(43.0F)
+        _cbxFlashWindowScale = New ComboBox With {
+            .Name = "FlashWindowScale",
+            .DropDownStyle = ComboBoxStyle.DropDownList
+        }
+        _cbxFlashWindowScale.Items.AddRange(New Object() {"1", "2", "3", "4"})
+        AddSettingsField(ruffleForm, 0, "Flash scale", _cbxFlashWindowScale)
+        AddHandler _cbxFlashWindowScale.SelectionChangeCommitted,
+            Sub() configManager.UpdateSetting("FlashWindowScale", _cbxFlashWindowScale.SelectedItem.ToString())
+        ruffleContent.Controls.Add(ruffleForm)
+
         flow.Controls.Add(runtimeCard)
         flow.Controls.Add(openDojaCard)
         flow.Controls.Add(sjmeCard)
         flow.Controls.Add(remexaCard)
+        flow.Controls.Add(ruffleCard)
         ResizeSettingsCards(flow)
         Return page
     End Function

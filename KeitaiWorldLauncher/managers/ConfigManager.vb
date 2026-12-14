@@ -35,7 +35,8 @@ Namespace My.Managers
         {"DefaultAIREDGESDK", "freej2me"},
         {"DefaultEZWEBEZPLUSSDK", "freej2me"},
         {"DefaultEZWEBEZBREWSDK", "coldbrew"},
-        {"DefaultFlashSDK", "FlashPlayer"},
+        {"DefaultFlashSDK", "ruffle"},
+        {"FlashWindowScale", "3"},
         {"SJMELaunchOption", "SpringCoat"},
         {"SJMEScaling", "2"},
         {"DOJAPath", "c:\doja"},
@@ -56,8 +57,8 @@ Namespace My.Managers
         {"EZWEBEZPLUSEXEPath", "EZWEBEZPLUS.exe"},
         {"EZWEBEZBREWpath", "data\tools\coldbrew\"},
         {"EZWEBEZBREWEXEPath", "data\tools\coldbrew\ColdBrew.exe"},
-        {"FlashPlayerPath", "c:\flashplayer"},
-        {"FlashPlayerEXEPath", "flashplayer.exe"},
+        {"FlashPlayerPath", "data\tools\ruffle"},
+        {"FlashPlayerEXEPath", "data\tools\ruffle\ruffle_desktop.exe"},
         {"MachiCharaPath", "c:\machichara"},
         {"MachiCharaEXEPath", "machicharaemu.exe"},
         {"MachiCharaDesktopEXEPath", "MachiCharaDesktop.exe"},
@@ -88,10 +89,15 @@ Namespace My.Managers
                                               End If
                                           Next
 
-                                          Dim missingDefaultsAdded = EnsureDefaultSettings(doc)
-                                          If missingDefaultsAdded Then
-                                              doc.Save(ConfigFilePath)
+                                          Dim settingsChanged = EnsureDefaultSettings(doc)
+                                          If config("DefaultFlashSDK").Trim().StartsWith("flash", StringComparison.OrdinalIgnoreCase) Then
+                                              For Each key In {"DefaultFlashSDK", "FlashPlayerPath", "FlashPlayerEXEPath"}
+                                                  config(key) = DefaultConfig(key)
+                                                  doc.SelectSingleNode($"//Setting[@name='{key}']").InnerText = config(key)
+                                              Next
+                                              settingsChanged = True
                                           End If
+                                          If settingsChanged Then doc.Save(ConfigFilePath)
                                       Else
                                           ' Config file doesn't exist, save the default config
                                           SaveConfig(DefaultConfig)

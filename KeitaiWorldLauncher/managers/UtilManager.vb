@@ -1945,7 +1945,7 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Public Async Sub LaunchCustomFLASHGameCommand(FLASHPATH As String, FLASHEXELocation As String, GameJAM As String)
+        Public Async Sub LaunchCustomFLASHGameCommand(FLASHPATH As String, FLASHEXELocation As String, GameJAM As String, windowScale As Integer)
             Try
                 logger.Logger.LogInfo("[Launch] Starting FLASH game launch sequence...")
 
@@ -1957,52 +1957,33 @@ Namespace My.Managers
                 'Start overlay
                 UtilManager.ShowLaunchOverlay(MainForm, "Launching...")
 
-                ' Prepare all paths
                 Dim baseDir = AppDomain.CurrentDomain.BaseDirectory
-                Dim useLocaleEmulator As Boolean = MainForm.chkbxLocalEmulator.Checked
-                Dim appPath As String
-                Dim arguments As String
+                Dim ruffleDir = Path.GetFullPath(FLASHPATH, baseDir)
+                Dim exePath = Path.GetFullPath(FLASHEXELocation, baseDir)
+                Dim swfPath = Path.GetFullPath(GameJAM, baseDir)
+                Dim processName = Path.GetFileNameWithoutExtension(exePath)
 
-                ' Make Full Paths
-                Dim exePath As String = FLASHEXELocation.Trim
-                Dim swfPath As String = Path.Combine(baseDir, GameJAM).Trim()
-
-                If FLASHPATH.Length > 240 Then
-                    logger.Logger.LogWarning($"[Launch] JAD file path exceeds 240 characters: {FLASHPATH}")
+                If swfPath.Length > 240 Then
+                    logger.Logger.LogWarning($"[Launch] SWF file path exceeds 240 characters: {swfPath}")
                     MessageBox.Show("The file path length exceeds 240 characters. You might experience issues running. Try moving Keitai World Emulator to the root of C:/", "Path Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 End If
 
-                ' Form arguments based on launch method
-                appPath = exePath
-                arguments = $"""{swfPath}"""
-                logger.Logger.LogInfo($"[Launch] Launching FLASH directly without Locale Emulator: {arguments}")
+                Dim arguments = $"--shift-jis --window-scale {windowScale} --no-gui"
+                Dim openDojaJar = Path.Combine(baseDir, MainForm.ToolsFolder, "OpenDoja", "opendoja-release.jar")
+                Dim javaExe = Path.Join(MainForm.Java24PlusBinFolderPath, "java.exe")
+                If File.Exists(javaExe) AndAlso File.Exists(openDojaJar) AndAlso File.Exists(Path.Combine(ruffleDir, "keitai-mld.jar")) Then
+                    arguments &= $" --mld-opendoja ""{openDojaJar}"" --mld-java ""{javaExe}"""
+                End If
+                arguments &= $" ""{swfPath}"""
+                logger.Logger.LogInfo($"[Launch] Launching Ruffle: {arguments}")
 
                 Await Task.Delay(500) ' Let the filesystem settle
 
-                ' Launch FLASHPLAYER with retry logic
-                Dim startInfo As New ProcessStartInfo With {
-                    .FileName = appPath,
-                    .Arguments = arguments,
-                    .UseShellExecute = False,
-                    .CreateNoWindow = True,
-                    .RedirectStandardError = True,
-                    .RedirectStandardOutput = True,
-                    .WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory
-                }
-
-                ' Launch FlashPlayer with retry logic
                 Dim success As Boolean = Await LaunchEmulatorWithRetry(
-                    appPath,
-                    arguments,
-                    "flashplayer",
-                    baseDir,
-                        Async Function()
-                            Return Await WaitForProcessWindowAsync({"flashplayer"}, "WaitForFlashPlayerToStart")
-                        End Function
-                )
+                    exePath, arguments, processName, ruffleDir,
+                    Function() WaitForProcessWindowAsync({processName}, "WaitForRuffleToStart"))
                 If Not success Then
-                    HideLaunchOverlay()
-                    MessageBox.Show("Failed to launch FLASH after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    MessageBox.Show("Failed to launch Ruffle after retrying.", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                     Exit Sub
                 End If
 
@@ -2010,7 +1991,7 @@ Namespace My.Managers
 
                 ' ShaderGlass launch if enabled
                 If MainForm.chkbxShaderGlass.Checked Then
-                    Await LaunchShaderGlass("Adobe Flash Player 10")
+                    Await LaunchShaderGlass($"Ruffle - {Path.GetFileName(swfPath)}")
                     logger.Logger.LogInfo("[ShaderGlass] ShaderGlass launched and monitoring started.")
                 End If
 
@@ -2018,7 +1999,6 @@ Namespace My.Managers
                     Await LaunchControllerProfileAMGP()
                 End If
                 ProcessManager.StartMonitoring(GameJAM)
-                HideLaunchOverlay()
             Catch ex As ArgumentException
                 logger.Logger.LogError($"[Launch] Invalid input: {ex.Message}")
                 MessageBox.Show($"Invalid input: {ex.Message}", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -2026,6 +2006,8 @@ Namespace My.Managers
             Catch ex As Exception
                 logger.Logger.LogError($"[Launch] Exception occurred: {ex}")
                 MessageBox.Show($"Failed to launch the game: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Finally
+                HideLaunchOverlay()
             End Try
         End Sub
         Friend Shared Function CreateColdbrewStartInfo(brewPath As String, brewExeLocation As String, gameMif As String, networkUID As String) As ProcessStartInfo

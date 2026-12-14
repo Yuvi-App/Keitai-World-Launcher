@@ -27,7 +27,8 @@
   <Setting name="DefaultAIREDGESDK">freej2me</Setting>
   <Setting name="DefaultEZWEBEZPLUSSDK">freej2me</Setting>
   <Setting name="DefaultEZWEBEZBREWSDK">coldbrew</Setting>
-  <Setting name="DefaultFlashSDK">FlashPlayer</Setting>
+  <Setting name="DefaultFlashSDK">ruffle</Setting>
+  <Setting name="FlashWindowScale">3</Setting>
   <Setting name="SJMELaunchOption">SpringCoat</Setting>
   <Setting name="SJMEScaling">2</Setting>
   <Setting name="DOJAPath">c:\doja</Setting>
@@ -48,8 +49,8 @@
   <Setting name="EZWEBEZPLUSEXEPath">EZWEBEZPLUS.exe</Setting>
   <Setting name="EZWEBEZBREWpath">data\tools\coldbrew\</Setting>
   <Setting name="EZWEBEZBREWEXEPath">data\tools\coldbrew\ColdBrew.exe</Setting>
-  <Setting name="FlashPlayerPath">c:\flashplayer</Setting>
-  <Setting name="FlashPlayerEXEPath">JSKY.exe</Setting>
+  <Setting name="FlashPlayerPath">data\tools\ruffle</Setting>
+  <Setting name="FlashPlayerEXEPath">data\tools\ruffle\ruffle_desktop.exe</Setting>
   <Setting name="MachiCharaPath">c:\machichara</Setting>
   <Setting name="MachiCharaEXEPath">machicharaemu.exe</Setting>
   <Setting name="MachiCharaDesktopEXEPath">MachiCharaDesktop.exe</Setting>
