@@ -2072,7 +2072,6 @@ Partial Public Class MainForm
             _lblMachiStatus,
             btnMachiCharaLaunch,
             _btnMachiActions,
-            chkboxMachiCharaLocalEmulator,
             "Machi-Chara details",
             launcherSelector)
         detailPanel.Margin = New Padding(6, 0, 0, 0)
@@ -2112,12 +2111,16 @@ Partial Public Class MainForm
             .Dock = DockStyle.Fill,
             .Margin = New Padding(0),
             .Padding = New Padding(0),
-            .RowCount = 2
+            .RowCount = 3
         }
         selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F))
-        selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 30.0F))
+        selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
+        selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 40.0F))
         selector.Controls.Add(launcherLabel, 0, 0)
         selector.Controls.Add(_cbxMachiCharaLauncher, 0, 1)
+        chkboxMachiCharaLocalEmulator.AutoSize = True
+        chkboxMachiCharaLocalEmulator.Anchor = AnchorStyles.Left
+        selector.Controls.Add(chkboxMachiCharaLocalEmulator, 0, 2)
         Return selector
     End Function
 
@@ -2175,7 +2178,6 @@ Partial Public Class MainForm
             _lblCharaStatus,
             btnCharaDenLaunch,
             _btnCharaActions,
-            chkboxCharadenLocalEmulator,
             "Chara-Den details")
         detailPanel.Margin = New Padding(6, 0, 0, 0)
         _charaLibraryGrid.Controls.Add(detailPanel, 1, 0)
@@ -2231,7 +2233,6 @@ Partial Public Class MainForm
         ByRef statusLabel As Label,
         launchButton As Button,
         ByRef actionsButton As Button,
-        localeCheckbox As CheckBox,
         heading As String,
         Optional launcherSelector As Control = Nothing) As Control
 
@@ -2273,36 +2274,27 @@ Partial Public Class MainForm
         }
         actions.Controls.AddRange(New Control() {launchButton, actionsButton})
 
-        localeCheckbox.AutoSize = True
-        localeCheckbox.Anchor = AnchorStyles.Left
-
         Dim hasLauncherSelector = launcherSelector IsNot Nothing
         Dim layout As New TableLayoutPanel With {
             .BackColor = CompactUiTheme.Surface,
             .ColumnCount = 1,
             .Dock = DockStyle.Fill,
             .Padding = New Padding(24),
-            .RowCount = If(hasLauncherSelector, 7, 6)
+            .RowCount = If(hasLauncherSelector, 6, 5)
         }
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 48))
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 60))
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 34))
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 90))
         If hasLauncherSelector Then
-            layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 60))
+            layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 100))
         End If
-        layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 40))
         layout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
         layout.Controls.Add(titleLabel, 0, 0)
         layout.Controls.Add(metadataLabel, 0, 1)
         layout.Controls.Add(statusLabel, 0, 2)
         layout.Controls.Add(actions, 0, 3)
-        If hasLauncherSelector Then
-            layout.Controls.Add(launcherSelector, 0, 4)
-            layout.Controls.Add(localeCheckbox, 0, 5)
-        Else
-            layout.Controls.Add(localeCheckbox, 0, 4)
-        End If
+        If hasLauncherSelector Then layout.Controls.Add(launcherSelector, 0, 4)
         Return layout
     End Function
 

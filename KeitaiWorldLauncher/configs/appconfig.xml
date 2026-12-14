@@ -54,8 +54,8 @@
   <Setting name="MachiCharaEXEPath">machicharaemu.exe</Setting>
   <Setting name="MachiCharaDesktopEXEPath">MachiCharaDesktop.exe</Setting>
   <Setting name="DefaultMachiCharaLauncher">OfficialSDK</Setting>
-  <Setting name="CharaDenPath">c:\charaden</Setting>
-  <Setting name="CharaDenEXEPath">CharaDenemu.exe</Setting>
+  <Setting name="CharaDenPath">data\tools\charadendesktop</Setting>
+  <Setting name="CharaDenEXEPath">CharadenDesktop.exe</Setting>
   <Setting name="OpenDojaPath">c:\opendoja</Setting>
   <Setting name="OpenDojaEXEPath">opendoja.jar</Setting>
   <Setting name="ReMEXAPath">c:\ReMEXA</Setting>

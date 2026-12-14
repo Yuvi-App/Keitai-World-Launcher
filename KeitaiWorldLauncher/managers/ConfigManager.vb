@@ -62,8 +62,8 @@ Namespace My.Managers
         {"MachiCharaEXEPath", "machicharaemu.exe"},
         {"MachiCharaDesktopEXEPath", "MachiCharaDesktop.exe"},
         {"DefaultMachiCharaLauncher", "OfficialSDK"},
-        {"CharaDenPath", "c:\charaden"},
-        {"CharaDenEXEPath", "CharaDenemu.exe"},
+        {"CharaDenPath", "data\tools\charadendesktop"},
+        {"CharaDenEXEPath", "CharadenDesktop.exe"},
         {"OpenDojaPath", "c:\opendoja"},
         {"OpenDojaEXEPath", "opendoja.jar"},
         {"ReMEXAPath", "c:\ReMEXA"},
@@ -91,6 +91,13 @@ Namespace My.Managers
                                           Dim settingsChanged = EnsureDefaultSettings(doc)
                                           If config("DefaultFlashSDK").Trim().StartsWith("flash", StringComparison.OrdinalIgnoreCase) Then
                                               For Each key In {"DefaultFlashSDK", "FlashPlayerPath", "FlashPlayerEXEPath"}
+                                                  config(key) = DefaultConfig(key)
+                                                  doc.SelectSingleNode($"//Setting[@name='{key}']").InnerText = config(key)
+                                              Next
+                                              settingsChanged = True
+                                          End If
+                                          If String.Equals(Path.GetFileName(config("CharaDenEXEPath").Trim()), "CharadenEmu.exe", StringComparison.OrdinalIgnoreCase) Then
+                                              For Each key In {"CharaDenPath", "CharaDenEXEPath"}
                                                   config(key) = DefaultConfig(key)
                                                   doc.SelectSingleNode($"//Setting[@name='{key}']").InnerText = config(key)
                                               Next

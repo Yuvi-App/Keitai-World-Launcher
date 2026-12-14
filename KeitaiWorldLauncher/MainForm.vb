@@ -2564,7 +2564,7 @@ Public Class MainForm
                 Return
             End If
             NotificationManager.ShowInformation(Me, "Launching Chara-Den", $"Opening '{CurrentSelectedCharaDenAFD}'.")
-            utilManager.LaunchCustomCharaDenCommand(CharaDenExe, CurrentSelectedCharaDenAFD)
+            utilManager.LaunchCustomCharaDenCommand(CharaDenpath, CharaDenExe, CurrentSelectedCharaDenAFD)
         End If
     End Sub
 

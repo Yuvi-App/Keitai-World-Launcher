@@ -74,7 +74,6 @@ Partial Public Class MainForm
         SetAccessible(ListViewCharaDen, "Chara-Den", "Use the arrow keys to choose a Chara-Den. Press Enter or double-click to play or download it.")
         SetAccessible(btnCharaDenLaunch, "Play or download selected Chara-Den", "Select a Chara-Den first.")
         SetAccessible(_btnCharaActions, "Selected Chara-Den actions", "Select a Chara-Den to see its additional actions.")
-        SetAccessible(chkboxCharadenLocalEmulator, "Use Locale Emulator", "Run Chara-Den through Locale Emulator.")
 
         SetAccessible(_settingsNavigation, "Settings categories", "Use the up and down arrow keys to change categories. Press Enter to move into the selected page.")
         SetAccessible(lvwPlaytimes, "Play history", "A list of apps with total play time and session count.")
@@ -154,7 +153,6 @@ Partial Public Class MainForm
         _cbxMachiCharaLauncher.TabIndex = 2
         chkboxMachiCharaLocalEmulator.TabIndex = 3
         ConfigureCharacterTabOrder(_charaLibraryGrid, GroupBox10, _txtCharaSearch, ListViewCharaDen, btnCharaDenLaunch, _btnCharaActions)
-        chkboxCharadenLocalEmulator.TabIndex = 2
 
         _settingsNavigation.TabIndex = 0
         For Each page In _settingsPages

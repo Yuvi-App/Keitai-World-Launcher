@@ -94,7 +94,6 @@ Partial Class MainForm
         tpMachiChara = New TabPage()
         chkboxMachiCharaLocalEmulator = New CheckBox()
         tpCharaDen = New TabPage()
-        chkboxCharadenLocalEmulator = New CheckBox()
         btnCharaDenLaunch = New Button()
         GroupBox10 = New GroupBox()
         ListViewCharaDen = New ListView()
@@ -795,7 +794,6 @@ Partial Class MainForm
         ' 
         ' tpCharaDen
         ' 
-        tpCharaDen.Controls.Add(chkboxCharadenLocalEmulator)
         tpCharaDen.Controls.Add(btnCharaDenLaunch)
         tpCharaDen.Controls.Add(GroupBox10)
         tpCharaDen.Location = New Point(4, 24)
@@ -804,17 +802,6 @@ Partial Class MainForm
         tpCharaDen.TabIndex = 5
         tpCharaDen.Text = "Chara-Den"
         tpCharaDen.UseVisualStyleBackColor = True
-        ' 
-        ' chkboxCharadenLocalEmulator
-        ' 
-        chkboxCharadenLocalEmulator.AutoSize = True
-        chkboxCharadenLocalEmulator.FlatStyle = FlatStyle.Flat
-        chkboxCharadenLocalEmulator.Location = New Point(406, 79)
-        chkboxCharadenLocalEmulator.Name = "chkboxCharadenLocalEmulator"
-        chkboxCharadenLocalEmulator.Size = New Size(108, 19)
-        chkboxCharadenLocalEmulator.TabIndex = 6
-        chkboxCharadenLocalEmulator.Text = "Locale Emulator"
-        chkboxCharadenLocalEmulator.UseVisualStyleBackColor = True
         ' 
         ' btnCharaDenLaunch
         ' 
@@ -1852,7 +1839,6 @@ Partial Class MainForm
     Friend WithEvents tsmBPSExportStage9 As ToolStripMenuItem
     Friend WithEvents tsmBPSExportStage10 As ToolStripMenuItem
     Friend WithEvents tpCharaDen As TabPage
-    Friend WithEvents chkboxCharadenLocalEmulator As CheckBox
     Friend WithEvents btnCharaDenLaunch As Button
     Friend WithEvents GroupBox10 As GroupBox
     Friend WithEvents ListViewCharaDen As ListView

@@ -2072,40 +2072,45 @@ Namespace My.Managers
                 MessageBox.Show($"Failed to launch the command: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
-        Public Sub LaunchCustomCharaDenCommand(CharaDenEXE As String, AFDFile As String)
+        Public Sub LaunchCustomCharaDenCommand(CharaDenPath As String, CharaDenEXE As String, AFDFile As String)
             Try
-                ' Build full paths
-                Dim LocalEmulatorPath As String = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data\tools\locale_emulator\LEProc.exe")
-                Dim guidArg As String = "-runas ad1a7fe1-4f95-45ba-b563-9ba60c3642d3"
-                Dim charadenexePath As String = CharaDenEXE
-                Dim AFDPath As String = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AFDFile)
-
-                Dim processInfo As New ProcessStartInfo()
-
-                If MainForm.chkboxCharadenLocalEmulator.Checked = True Then
-                    ' Launch using Locale Emulator
-                    processInfo.FileName = LocalEmulatorPath
-                    processInfo.Arguments = $"{guidArg} ""{charadenexePath}"" ""{AFDPath}"""
-                Else
-                    ' Launch directly
-                    processInfo.FileName = charadenexePath
-                    processInfo.Arguments = $"""{AFDPath}"""
+                Dim baseDir = AppDomain.CurrentDomain.BaseDirectory
+                Dim desktopDir = Path.GetFullPath(CharaDenPath, baseDir)
+                Dim desktopPath = Path.GetFullPath(CharaDenEXE, If(String.IsNullOrEmpty(Path.GetDirectoryName(CharaDenEXE)), desktopDir, baseDir))
+                Dim afdPath = Path.GetFullPath(AFDFile, baseDir)
+                If Not File.Exists(afdPath) Then
+                    Throw New FileNotFoundException($"The selected AFD file was not found: {afdPath}")
                 End If
 
-                ' Common settings
-                processInfo.UseShellExecute = False
-                processInfo.CreateNoWindow = True
-                processInfo.RedirectStandardOutput = True
-                processInfo.RedirectStandardError = True
-                processInfo.WorkingDirectory = Path.GetDirectoryName(charadenexePath)
+                ' Some packages ship the desktop JAR without the Windows launcher.
+                If Not File.Exists(desktopPath) AndAlso Path.GetFileName(desktopPath).Equals("CharadenDesktop.exe", StringComparison.OrdinalIgnoreCase) Then
+                    desktopPath = Path.ChangeExtension(desktopPath, ".jar")
+                End If
+                If Not File.Exists(desktopPath) Then
+                    Throw New FileNotFoundException($"Charaden Desktop was not found in {Path.GetDirectoryName(desktopPath)}.")
+                End If
 
-                ' Start the process
+                Dim processInfo As New ProcessStartInfo With {
+                    .FileName = desktopPath,
+                    .WorkingDirectory = Path.GetDirectoryName(desktopPath),
+                    .UseShellExecute = False,
+                    .CreateNoWindow = True
+                }
+                If Path.GetExtension(desktopPath).Equals(".jar", StringComparison.OrdinalIgnoreCase) Then
+                    processInfo.FileName = Path.Combine(MainForm.Java24PlusBinFolderPath, "java.exe")
+                    processInfo.ArgumentList.Add("-jar")
+                    processInfo.ArgumentList.Add(desktopPath)
+                End If
+                processInfo.ArgumentList.Add(afdPath)
+
+                logger.Logger.LogInfo($"[Chara-Den] Launching Charaden Desktop offline: {desktopPath} ""{afdPath}""")
                 Dim launchedProcess As Process = Process.Start(processInfo)
-                If launchedProcess Is Nothing Then Throw New InvalidOperationException("Chara-Den did not start.")
+                If launchedProcess Is Nothing Then Throw New InvalidOperationException("Charaden Desktop did not start.")
                 SendAppLaunch(Path.GetFileName(AFDFile), "charaden")
 
             Catch ex As Exception
-                MessageBox.Show($"Failed to launch the command: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                logger.Logger.LogError($"[Chara-Den] Failed to launch: {ex}")
+                MessageBox.Show($"Failed to launch Charaden Desktop: {ex.Message}", "Launch Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
         Public Async Function LaunchControllerProfileAMGP() As Task
