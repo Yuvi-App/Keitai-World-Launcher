@@ -7,8 +7,6 @@ Imports KeitaiWorldLauncher.My.Models
 Imports Newtonsoft.Json.Linq
 
 Partial Public Class MainForm
-    Private Const MachiCharaOfficialLauncherKey As String = "OfficialSDK"
-    Private Const MachiCharaDesktopLauncherKey As String = "MachiCharaDesktop"
     Private Const KeitaiWikiCardHeight As Integer = 190
     Private Const InstalledKeitaiWikiCardHeight As Integer = 220
     Private Const SelectedGameSummaryHeightWithWiki As Integer = 420
@@ -41,7 +39,6 @@ Partial Public Class MainForm
     Private _machiActionsMenu As ContextMenuStrip
     Private _actionMachiRedownload As ToolStripMenuItem
     Private _actionMachiDelete As ToolStripMenuItem
-    Private _cbxMachiCharaLauncher As ComboBox
 
     Private _txtCharaSearch As TextBox
     Private _lblCharaTitle As Label
@@ -2065,106 +2062,19 @@ Partial Public Class MainForm
         _machiLibraryGrid.Controls.Add(GroupBox2, 0, 0)
         BuildCharacterListHost(GroupBox2, ListViewMachiChara, lblMachiCharaTotalCount, _txtMachiSearch, "Search Machi-Chara")
 
-        chkboxMachiCharaLocalEmulator.Text = "Use Locale Emulator (official SDK only)"
-        Dim launcherSelector = BuildMachiCharaLauncherSelector()
         Dim detailPanel = BuildCharacterDetailPanel(
             _lblMachiTitle,
             _lblMachiMetadata,
             _lblMachiStatus,
             btnMachiCharaLaunch,
             _btnMachiActions,
-            "Machi-Chara details",
-            launcherSelector)
+            "Machi-Chara details")
         detailPanel.Margin = New Padding(6, 0, 0, 0)
         _machiLibraryGrid.Controls.Add(detailPanel, 1, 0)
         BuildMachiActionsMenu()
 
         AddHandler _txtMachiSearch.TextChanged, AddressOf MachiSearch_TextChanged
         AddHandler ListViewMachiChara.ItemActivate, AddressOf MachiList_Activate
-    End Sub
-
-    Private Function BuildMachiCharaLauncherSelector() As Control
-        Dim launcherLabel As New Label With {
-            .Dock = DockStyle.Fill,
-            .Font = FixedLayout.CreateFont("Segoe UI", 9.0F, FontStyle.Bold),
-            .ForeColor = CompactUiTheme.TextSecondary,
-            .Text = "OPEN WITH",
-            .TextAlign = ContentAlignment.BottomLeft
-        }
-
-        _cbxMachiCharaLauncher = New ComboBox With {
-            .AccessibleName = "Open Machi-Chara with",
-            .AccessibleDescription = "Choose which emulator or companion app opens installed Machi-Chara files.",
-            .Dock = DockStyle.Fill,
-            .DropDownStyle = ComboBoxStyle.DropDownList,
-            .Font = FixedLayout.CreateFont("Segoe UI", 9.5F),
-            .IntegralHeight = False,
-            .MaxDropDownItems = 4
-        }
-        _cbxMachiCharaLauncher.Items.AddRange(New Object() {
-            "Official SDK emulator",
-            "MachiChara Desktop companion"
-        })
-        AddHandler _cbxMachiCharaLauncher.SelectedIndexChanged, AddressOf MachiCharaLauncher_SelectedIndexChanged
-
-        Dim selector As New TableLayoutPanel With {
-            .ColumnCount = 1,
-            .Dock = DockStyle.Fill,
-            .Margin = New Padding(0),
-            .Padding = New Padding(0),
-            .RowCount = 3
-        }
-        selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F))
-        selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 38.0F))
-        selector.RowStyles.Add(New RowStyle(SizeType.Absolute, 40.0F))
-        selector.Controls.Add(launcherLabel, 0, 0)
-        selector.Controls.Add(_cbxMachiCharaLauncher, 0, 1)
-        chkboxMachiCharaLocalEmulator.AutoSize = True
-        chkboxMachiCharaLocalEmulator.Anchor = AnchorStyles.Left
-        selector.Controls.Add(chkboxMachiCharaLocalEmulator, 0, 2)
-        Return selector
-    End Function
-
-    Private Sub ConfigureMachiCharaLauncherSelection()
-        If _cbxMachiCharaLauncher Is Nothing Then Return
-
-        If String.Equals(DefaultMachiCharaLauncher, MachiCharaDesktopLauncherKey, StringComparison.OrdinalIgnoreCase) Then
-            _cbxMachiCharaLauncher.SelectedIndex = 1
-        Else
-            DefaultMachiCharaLauncher = MachiCharaOfficialLauncherKey
-            _cbxMachiCharaLauncher.SelectedIndex = 0
-        End If
-
-        UpdateMachiCharaLauncherOptions()
-    End Sub
-
-    Private Sub MachiCharaLauncher_SelectedIndexChanged(sender As Object, e As EventArgs)
-        DefaultMachiCharaLauncher = If(
-            _cbxMachiCharaLauncher.SelectedIndex = 1,
-            MachiCharaDesktopLauncherKey,
-            MachiCharaOfficialLauncherKey)
-        UpdateMachiCharaLauncherOptions()
-
-        If Not CompletedBootSequence Then Return
-
-        configManager.UpdateSetting("DefaultMachiCharaLauncher", DefaultMachiCharaLauncher)
-        Logger.LogInfo($"Machi-Chara launcher changed to: {DefaultMachiCharaLauncher}")
-    End Sub
-
-    Private Sub UpdateMachiCharaLauncherOptions()
-        Dim usingOfficialSdk = String.Equals(
-            DefaultMachiCharaLauncher,
-            MachiCharaOfficialLauncherKey,
-            StringComparison.OrdinalIgnoreCase)
-
-        chkboxMachiCharaLocalEmulator.Enabled = usingOfficialSdk
-        chkboxMachiCharaLocalEmulator.AccessibleDescription = If(
-            usingOfficialSdk,
-            "Run the official SDK through Locale Emulator.",
-            "Available only when Official SDK emulator is selected above.")
-        If Not usingOfficialSdk Then
-            chkboxMachiCharaLocalEmulator.Checked = False
-        End If
     End Sub
 
     Private Sub BuildCompactCharaDenLayout()
@@ -2240,7 +2150,6 @@ Partial Public Class MainForm
         launchButton As Button,
         ByRef actionsButton As Button,
         heading As String,
-        Optional launcherSelector As Control = Nothing,
         Optional chatButton As Button = Nothing) As Control
 
         titleLabel = New Label With {
@@ -2288,27 +2197,22 @@ Partial Public Class MainForm
         End If
         actions.Controls.Add(actionsButton)
 
-        Dim hasLauncherSelector = launcherSelector IsNot Nothing
         Dim layout As New TableLayoutPanel With {
             .BackColor = CompactUiTheme.Surface,
             .ColumnCount = 1,
             .Dock = DockStyle.Fill,
             .Padding = New Padding(24),
-            .RowCount = If(hasLauncherSelector, 6, 5)
+            .RowCount = 5
         }
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 48))
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 60))
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 34))
         layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 90))
-        If hasLauncherSelector Then
-            layout.RowStyles.Add(New RowStyle(SizeType.Absolute, 100))
-        End If
         layout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
         layout.Controls.Add(titleLabel, 0, 0)
         layout.Controls.Add(metadataLabel, 0, 1)
         layout.Controls.Add(statusLabel, 0, 2)
         layout.Controls.Add(actions, 0, 3)
-        If hasLauncherSelector Then layout.Controls.Add(launcherSelector, 0, 4)
         Return layout
     End Function
 

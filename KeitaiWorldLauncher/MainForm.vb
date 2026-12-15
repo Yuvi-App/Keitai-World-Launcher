@@ -119,10 +119,7 @@ Public Class MainForm
     Public EZWEBEZBREWEXE As String
     Public FlashPlayerpath As String
     Public FlashPlayerEXE As String
-    Public MachiCharapath As String
-    Public MachiCharaExe As String
-    Public MachiCharaDesktopExe As String
-    Public DefaultMachiCharaLauncher As String
+    Public MachiCharaDesktopJar As String
     Public CharaDenpath As String
     Public CharaDenExe As String
     Public OpenDojapath As String
@@ -200,7 +197,6 @@ Public Class MainForm
         ApplyGameTitleLanguageSettingFromConfig()
         ApplyHideOriginalAppsSettingFromConfig()
         ApplyKeitaiWikiSettingFromConfig()
-        ConfigureMachiCharaLauncherSelection()
 
         AppLoadManager.LoadNetworkIdentity()
 
@@ -2530,15 +2526,7 @@ Public Class MainForm
                 Return
             End If
             NotificationManager.ShowInformation(Me, "Launching Machi-Chara", $"Opening '{CurrentSelectedMachiCharaCFD}'.")
-            Dim useDesktopCompanion = String.Equals(
-                DefaultMachiCharaLauncher,
-                MachiCharaDesktopLauncherKey,
-                StringComparison.OrdinalIgnoreCase)
-            utilManager.LaunchCustomMachiCharaCommand(
-                MachiCharaExe,
-                MachiCharaDesktopExe,
-                CurrentSelectedMachiCharaCFD,
-                useDesktopCompanion)
+            utilManager.LaunchCustomMachiCharaCommand(MachiCharaDesktopJar, CurrentSelectedMachiCharaCFD)
         End If
     End Sub
     Private Sub btnCharaDenLaunch_Click(sender As Object, e As EventArgs) Handles btnCharaDenLaunch.Click

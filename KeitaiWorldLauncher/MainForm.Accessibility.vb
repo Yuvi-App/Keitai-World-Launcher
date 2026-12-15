@@ -68,7 +68,6 @@ Partial Public Class MainForm
         SetAccessible(ListViewMachiChara, "Machi-Chara", "Use the arrow keys to choose a Machi-Chara. Press Enter or double-click to play or download it.")
         SetAccessible(btnMachiCharaLaunch, "Play or download selected Machi-Chara", "Select a Machi-Chara first.")
         SetAccessible(_btnMachiActions, "Selected Machi-Chara actions", "Select a Machi-Chara to see its additional actions.")
-        SetAccessible(chkboxMachiCharaLocalEmulator, "Use Locale Emulator", "Run the official SDK through Locale Emulator.")
 
         SetAccessible(_txtCharaSearch, "Search Chara-Den", "Search the Chara-Den library. Press Control+F from this category to return here.")
         SetAccessible(ListViewCharaDen, "Chara-Den", "Use the arrow keys to choose a Chara-Den. Press Enter or double-click to play or download it.")
@@ -93,7 +92,6 @@ Partial Public Class MainForm
         SetGuidance(cbxControllerProfile, "Choose a controller profile")
         SetGuidance(_txtMachiSearch, "Search Machi-Chara (Control+F)")
         SetGuidance(_txtCharaSearch, "Search Chara-Den (Control+F)")
-        SetGuidance(_cbxMachiCharaLauncher, "Choose the app used to open Machi-Chara files")
         ApplyAccessibleRoles(Me)
     End Sub
 
@@ -150,8 +148,6 @@ Partial Public Class MainForm
         cbxControllerProfile.TabIndex = 7
 
         ConfigureCharacterTabOrder(_machiLibraryGrid, GroupBox2, _txtMachiSearch, ListViewMachiChara, btnMachiCharaLaunch, _btnMachiActions)
-        _cbxMachiCharaLauncher.TabIndex = 2
-        chkboxMachiCharaLocalEmulator.TabIndex = 3
         ConfigureCharacterTabOrder(_charaLibraryGrid, GroupBox10, _txtCharaSearch, ListViewCharaDen, btnCharaDenLaunch, _btnCharaActions)
         _btnCharaChat.TabIndex = 1
         _btnCharaActions.TabIndex = 2

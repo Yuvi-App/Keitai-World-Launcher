@@ -1983,86 +1983,32 @@ Namespace My.Managers
             End Try
         End Function
 
-        Public Sub LaunchCustomMachiCharaCommand(
-            MachiCharaEXE As String,
-            MachiCharaDesktopEXE As String,
-            CFDFile As String,
-            useDesktopCompanion As Boolean)
-
+        Public Sub LaunchCustomMachiCharaCommand(desktopJar As String, CFDFile As String)
             Try
                 Dim baseDirectory = AppDomain.CurrentDomain.BaseDirectory
-                Dim officialExePath = If(
-                    Path.IsPathFullyQualified(MachiCharaEXE),
-                    MachiCharaEXE,
-                    Path.Combine(baseDirectory, MachiCharaEXE))
-                Dim configuredDesktopExe = If(
-                    String.IsNullOrWhiteSpace(MachiCharaDesktopEXE),
-                    "MachiCharaDesktop.exe",
-                    MachiCharaDesktopEXE.Trim())
-                Dim desktopExePath As String
-                If Path.IsPathFullyQualified(configuredDesktopExe) Then
-                    desktopExePath = configuredDesktopExe
-                ElseIf String.IsNullOrWhiteSpace(Path.GetDirectoryName(configuredDesktopExe)) Then
-                    desktopExePath = Path.Combine(
-                        baseDirectory,
-                        "data\tools\machicharadesktop",
-                        configuredDesktopExe)
-                Else
-                    desktopExePath = Path.Combine(baseDirectory, configuredDesktopExe)
-                End If
-                Dim cfdPath = If(
-                    Path.IsPathFullyQualified(CFDFile),
-                    CFDFile,
-                    Path.Combine(baseDirectory, CFDFile))
-
-                officialExePath = Path.GetFullPath(officialExePath)
-                desktopExePath = Path.GetFullPath(desktopExePath)
-                cfdPath = Path.GetFullPath(cfdPath)
+                Dim desktopDir = Path.Combine(baseDirectory, "data\tools\machicharadesktop")
+                Dim jarName = If(String.IsNullOrWhiteSpace(desktopJar), "MachiCharaDesktop.jar", desktopJar.Trim())
+                Dim jarPath = Path.GetFullPath(jarName, If(String.IsNullOrEmpty(Path.GetDirectoryName(jarName)), desktopDir, baseDirectory))
+                Dim cfdPath = Path.GetFullPath(CFDFile, baseDirectory)
 
                 If Not File.Exists(cfdPath) Then
                     Throw New FileNotFoundException("The selected Machi-Chara CFD could not be found.", cfdPath)
                 End If
+                If Not File.Exists(jarPath) Then
+                    Throw New FileNotFoundException("MachiChara Desktop could not be found.", jarPath)
+                End If
 
                 Dim processInfo As New ProcessStartInfo With {
+                    .FileName = Path.Combine(MainForm.Java24PlusBinFolderPath, "java.exe"),
+                    .WorkingDirectory = Path.GetDirectoryName(jarPath),
                     .UseShellExecute = False,
                     .CreateNoWindow = True
                 }
+                processInfo.ArgumentList.Add("-jar")
+                processInfo.ArgumentList.Add(jarPath)
+                processInfo.ArgumentList.Add(cfdPath)
 
-                If useDesktopCompanion Then
-                    If Not File.Exists(desktopExePath) Then
-                        Throw New FileNotFoundException("MachiChara Desktop could not be found.", desktopExePath)
-                    End If
-
-                    processInfo.FileName = desktopExePath
-                    processInfo.ArgumentList.Add("--background")
-                    processInfo.ArgumentList.Add(cfdPath)
-                    processInfo.WorkingDirectory = Path.GetDirectoryName(desktopExePath)
-                    logger.Logger.LogInfo($"[Machi-Chara] Launching Desktop companion: {desktopExePath} --background ""{cfdPath}""")
-                Else
-                    If Not File.Exists(officialExePath) Then
-                        Throw New FileNotFoundException("The official Machi-Chara SDK emulator could not be found.", officialExePath)
-                    End If
-
-                    If MainForm.chkboxMachiCharaLocalEmulator.Checked Then
-                        Dim localEmulatorPath = Path.Combine(baseDirectory, "data\tools\locale_emulator\LEProc.exe")
-                        If Not File.Exists(localEmulatorPath) Then
-                            Throw New FileNotFoundException("Locale Emulator could not be found.", localEmulatorPath)
-                        End If
-
-                        processInfo.FileName = localEmulatorPath
-                        processInfo.ArgumentList.Add("-runas")
-                        processInfo.ArgumentList.Add("ad1a7fe1-4f95-45ba-b563-9ba60c3642d3")
-                        processInfo.ArgumentList.Add(officialExePath)
-                        processInfo.ArgumentList.Add(cfdPath)
-                    Else
-                        processInfo.FileName = officialExePath
-                        processInfo.ArgumentList.Add(cfdPath)
-                    End If
-
-                    processInfo.WorkingDirectory = Path.GetDirectoryName(officialExePath)
-                    logger.Logger.LogInfo($"[Machi-Chara] Launching official SDK emulator for: {cfdPath}")
-                End If
-
+                logger.Logger.LogInfo($"[Machi-Chara] Launching MachiChara Desktop: java -jar ""{jarPath}"" ""{cfdPath}""")
                 Dim launchedProcess As Process = Process.Start(processInfo)
                 If launchedProcess Is Nothing Then Throw New InvalidOperationException("Machi-Chara did not start.")
                 SendAppLaunch(Path.GetFileName(CFDFile), "machichara")

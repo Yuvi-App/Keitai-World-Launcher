@@ -58,10 +58,7 @@ Namespace My.Managers
         {"EZWEBEZBREWEXEPath", "data\tools\coldbrew\ColdBrew.exe"},
         {"FlashPlayerPath", "data\tools\ruffle"},
         {"FlashPlayerEXEPath", "data\tools\ruffle\ruffle_desktop.exe"},
-        {"MachiCharaPath", "c:\machichara"},
-        {"MachiCharaEXEPath", "machicharaemu.exe"},
-        {"MachiCharaDesktopEXEPath", "MachiCharaDesktop.exe"},
-        {"DefaultMachiCharaLauncher", "OfficialSDK"},
+        {"MachiCharaDesktopEXEPath", "MachiCharaDesktop.jar"},
         {"CharaDenPath", "data\tools\charadendesktop"},
         {"CharaDenEXEPath", "CharadenDesktop.exe"},
         {"OpenDojaPath", "c:\opendoja"},
@@ -94,6 +91,12 @@ Namespace My.Managers
                                                   config(key) = DefaultConfig(key)
                                                   doc.SelectSingleNode($"//Setting[@name='{key}']").InnerText = config(key)
                                               Next
+                                              settingsChanged = True
+                                          End If
+                                          Dim desktopPath = config("MachiCharaDesktopEXEPath").Trim()
+                                          If String.Equals(Path.GetFileName(desktopPath), "MachiCharaDesktop.exe", StringComparison.OrdinalIgnoreCase) Then
+                                              config("MachiCharaDesktopEXEPath") = Path.ChangeExtension(desktopPath, ".jar")
+                                              doc.SelectSingleNode("//Setting[@name='MachiCharaDesktopEXEPath']").InnerText = config("MachiCharaDesktopEXEPath")
                                               settingsChanged = True
                                           End If
                                           If String.Equals(Path.GetFileName(config("CharaDenEXEPath").Trim()), "CharadenEmu.exe", StringComparison.OrdinalIgnoreCase) Then

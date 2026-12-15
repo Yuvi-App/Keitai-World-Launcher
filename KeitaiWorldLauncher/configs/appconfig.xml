@@ -50,10 +50,7 @@
   <Setting name="EZWEBEZBREWEXEPath">data\tools\coldbrew\ColdBrew.exe</Setting>
   <Setting name="FlashPlayerPath">data\tools\ruffle</Setting>
   <Setting name="FlashPlayerEXEPath">data\tools\ruffle\ruffle_desktop.exe</Setting>
-  <Setting name="MachiCharaPath">c:\machichara</Setting>
-  <Setting name="MachiCharaEXEPath">machicharaemu.exe</Setting>
-  <Setting name="MachiCharaDesktopEXEPath">MachiCharaDesktop.exe</Setting>
-  <Setting name="DefaultMachiCharaLauncher">OfficialSDK</Setting>
+  <Setting name="MachiCharaDesktopEXEPath">MachiCharaDesktop.jar</Setting>
   <Setting name="CharaDenPath">data\tools\charadendesktop</Setting>
   <Setting name="CharaDenEXEPath">CharadenDesktop.exe</Setting>
   <Setting name="OpenDojaPath">c:\opendoja</Setting>

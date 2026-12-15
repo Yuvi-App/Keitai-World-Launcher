@@ -92,7 +92,6 @@ Partial Class MainForm
         cbxGameControllers = New ComboBox()
         chkbxLocalEmulator = New CheckBox()
         tpMachiChara = New TabPage()
-        chkboxMachiCharaLocalEmulator = New CheckBox()
         tpCharaDen = New TabPage()
         btnCharaDenLaunch = New Button()
         GroupBox10 = New GroupBox()
@@ -770,7 +769,6 @@ Partial Class MainForm
         ' 
         ' tpMachiChara
         ' 
-        tpMachiChara.Controls.Add(chkboxMachiCharaLocalEmulator)
         tpMachiChara.Controls.Add(btnMachiCharaLaunch)
         tpMachiChara.Controls.Add(GroupBox2)
         tpMachiChara.Location = New Point(4, 24)
@@ -780,17 +778,6 @@ Partial Class MainForm
         tpMachiChara.TabIndex = 1
         tpMachiChara.Text = "Machi-Chara"
         tpMachiChara.UseVisualStyleBackColor = True
-        ' 
-        ' chkboxMachiCharaLocalEmulator
-        ' 
-        chkboxMachiCharaLocalEmulator.AutoSize = True
-        chkboxMachiCharaLocalEmulator.FlatStyle = FlatStyle.Flat
-        chkboxMachiCharaLocalEmulator.Location = New Point(406, 79)
-        chkboxMachiCharaLocalEmulator.Name = "chkboxMachiCharaLocalEmulator"
-        chkboxMachiCharaLocalEmulator.Size = New Size(108, 19)
-        chkboxMachiCharaLocalEmulator.TabIndex = 4
-        chkboxMachiCharaLocalEmulator.Text = "Locale Emulator"
-        chkboxMachiCharaLocalEmulator.UseVisualStyleBackColor = True
         ' 
         ' tpCharaDen
         ' 
@@ -1726,7 +1713,6 @@ Partial Class MainForm
         GroupBox3.ResumeLayout(False)
         GroupBox3.PerformLayout()
         tpMachiChara.ResumeLayout(False)
-        tpMachiChara.PerformLayout()
         tpCharaDen.ResumeLayout(False)
         tpCharaDen.PerformLayout()
         GroupBox10.ResumeLayout(False)
@@ -1783,7 +1769,6 @@ Partial Class MainForm
     Friend WithEvents DownloadCMS_MachiChara As ToolStripMenuItem
     Friend WithEvents DeleteCMS_MachiChara As ToolStripMenuItem
     Friend WithEvents ListViewMachiChara As ListView
-    Friend WithEvents chkboxMachiCharaLocalEmulator As CheckBox
     Friend WithEvents chkbxEnableController As CheckBox
     Friend WithEvents cbxGameControllers As ComboBox
     Friend WithEvents cbxControllerProfile As ComboBox
