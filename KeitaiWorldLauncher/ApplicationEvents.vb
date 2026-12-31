@@ -22,6 +22,17 @@
     ' End Sub
 
     Partial Friend Class MyApplication
+        Private Sub MyApplication_Startup(sender As Object, e As Microsoft.VisualBasic.ApplicationServices.StartupEventArgs) Handles Me.Startup
+            If Not String.Equals(e.CommandLine.FirstOrDefault(), "--music-player", StringComparison.OrdinalIgnoreCase) Then Return
+            Dim player As New MusicPlayerForm()
+            If e.CommandLine.Count > 1 Then AddHandler player.Shown, AddressOf OpenMusicPlayerArguments
+            Me.MainForm = player
+        End Sub
+
+        Private Async Sub OpenMusicPlayerArguments(sender As Object, e As EventArgs)
+            Await DirectCast(sender, MusicPlayerForm).OpenFilesAsync(Me.CommandLineArgs.Skip(1).ToArray())
+        End Sub
+
         Private Sub MyApplication_Shutdown(sender As Object, e As EventArgs) Handles Me.Shutdown
             logger.Logger.LogShutdownSession(DateTimeOffset.Now)
         End Sub

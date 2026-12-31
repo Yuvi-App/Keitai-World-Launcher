@@ -225,7 +225,20 @@ Namespace My.Managers
         End Function
 
         Public Shared Async Function DetectJava24PlusAsync() As Task(Of Boolean)
-            Dim result = Await Task.Run(
+            Dim result = Await FindJava24PlusHomeAsync()
+            If Not String.IsNullOrEmpty(result) Then
+                MainForm.Java24PlusBinFolderPath = Path.Combine(result, "bin")
+                My.logger.Logger.LogInfo("Found Java 24+ at: " & result)
+                Return True
+            Else
+                MainForm.Java24PlusBinFolderPath = Nothing
+                My.logger.Logger.LogWarning("Java 24+ not found.")
+                Return False
+            End If
+        End Function
+
+        Friend Shared Function FindJava24PlusHomeAsync() As Task(Of String)
+            Return Task.Run(
         Function()
             Dim bestVersion As Version = Nothing
             Dim bestPath As String = Nothing
@@ -347,16 +360,6 @@ Namespace My.Managers
 
             Return bestPath
         End Function)
-
-            If Not String.IsNullOrEmpty(result) Then
-                MainForm.Java24PlusBinFolderPath = Path.Combine(result, "bin")
-                My.logger.Logger.LogInfo("Found Java 24+ at: " & result)
-                Return True
-            Else
-                MainForm.Java24PlusBinFolderPath = Nothing
-                My.logger.Logger.LogWarning("Java 24+ not found.")
-                Return False
-            End If
         End Function
         Private Shared Function TryParseJdkFolderVersion(folderName As String) As Version
             ' Handles: "jdk-24.0.2", "jdk-24", "24.0.2", "temurin-24.0.2+13", etc.

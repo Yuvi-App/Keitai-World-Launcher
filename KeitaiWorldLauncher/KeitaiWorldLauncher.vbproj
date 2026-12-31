@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Content Include="kwl.ico" />
+    <None Update="MusicPlayer\PlayMld.java" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

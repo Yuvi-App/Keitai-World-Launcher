@@ -397,7 +397,7 @@ Partial Public Class MainForm
         }
         _cbxPopularEmulator.Items.AddRange(New Object() {
             "All", "DOJA", "STAR", "JSKY", "Vodafone", "SoftBank",
-            "AirEdge", "EZplus", "Flash", "MachiChara", "CharaDen"
+            "AirEdge", "EZplus", "EZWeb BREW", "Flash", "MachiChara", "CharaDen"
         })
         _cbxPopularEmulator.SelectedIndex = 0
         _btnPopularRefresh = CompactUiTheme.CreateCompactButton("Refresh")
@@ -460,7 +460,7 @@ Partial Public Class MainForm
     Private Async Function LoadPopularAppsAsync(Optional forceRefresh As Boolean = False) As Task
         _popularRequestSequence += 1
         Dim requestSequence = _popularRequestSequence
-        Dim emulator = _cbxPopularEmulator.SelectedItem.ToString().ToLowerInvariant()
+        Dim emulator = _cbxPopularEmulator.SelectedItem.ToString().Replace(" ", "").ToLowerInvariant()
         _btnPopularRefresh.Enabled = False
         _popularApps.Clear()
         ClearPopularCards()
@@ -490,6 +490,7 @@ Partial Public Class MainForm
                 Where(Function(app) Not String.IsNullOrWhiteSpace(app.AppName) AndAlso app.Plays > 0).
                 Take(10).ToList()
             _lblPopularStatus.Text = $"Week of {response.Value(Of String)("weekStart")}"
+            _popularEmptyState.Text = "No plays recorded this week for this emulator."
             RenderPopularApps()
         Catch ex As Exception
             If IsDisposed OrElse requestSequence <> _popularRequestSequence Then Return
@@ -508,8 +509,19 @@ Partial Public Class MainForm
             Case "charaden"
                 Return charadens?.FirstOrDefault(Function(item) String.Equals(Path.GetFileNameWithoutExtension(item.AFDName), name, StringComparison.OrdinalIgnoreCase))
             Case Else
-                Return games?.FirstOrDefault(Function(game) String.Equals(game.Emulator, app.Emulator, StringComparison.OrdinalIgnoreCase) AndAlso
-                    String.Equals(Path.GetFileNameWithoutExtension(game.ZIPName), name, StringComparison.OrdinalIgnoreCase))
+                If games Is Nothing Then Return Nothing
+                Dim candidates = games.Where(Function(game) String.Equals(game.Emulator, app.Emulator, StringComparison.OrdinalIgnoreCase))
+                Dim match = candidates.FirstOrDefault(Function(game) String.Equals(Path.GetFileNameWithoutExtension(game.ZIPName), name, StringComparison.OrdinalIgnoreCase))
+                If match IsNot Nothing OrElse Not String.Equals(app.Emulator, "ezwebbrew", StringComparison.OrdinalIgnoreCase) Then Return match
+
+                ' BREW launch records use the actual MIF filename, which can be a numeric ID.
+                For Each game In candidates
+                    For Each variantName In If(game.Variants, "").Split(","c)
+                        Dim mif = pathResolver.Resolve(game, variantName.Trim(), DownloadsFolder).JAM
+                        If String.Equals(Path.GetFileName(mif), app.AppName, StringComparison.OrdinalIgnoreCase) AndAlso File.Exists(mif) Then Return game
+                    Next
+                Next
+                Return Nothing
         End Select
     End Function
 
@@ -530,6 +542,7 @@ Partial Public Class MainForm
                 End If
                 Dim rank = _popularCards.Controls.Count + 1
                 Dim platform = app.Emulator.ToUpperInvariant()
+                If platform = "EZWEBBREW" Then platform = "EZWeb BREW"
                 If app.Emulator = "machichara" Then platform = "Machi-Chara"
                 If app.Emulator = "charaden" Then platform = "Chara-Den"
                 Dim card As New Button With {
@@ -562,7 +575,6 @@ Partial Public Class MainForm
         Finally
             _popularCards.ResumeLayout(True)
         End Try
-        _popularEmptyState.Text = "No plays recorded this week for this emulator."
         _popularEmptyState.Visible = _popularCards.Controls.Count = 0
     End Sub
 
@@ -1253,7 +1265,9 @@ Partial Public Class MainForm
         btnSaveDataManagement.Text = "Manage save data"
         btnLaunchKey2Pad.Text = "Controller mapping"
         btnAddCustomApps.Text = "Add custom apps"
-        For Each button In New Button() {btnSaveDataManagement, btnLaunchKey2Pad, btnAddCustomApps}
+        Dim musicButton = CompactUiTheme.CreateCompactButton("Music Player")
+        AddHandler musicButton.Click, Sub() ShowMusicPlayer()
+        For Each button In New Button() {btnSaveDataManagement, btnLaunchKey2Pad, btnAddCustomApps, musicButton}
             StyleSettingsButton(button)
             button.Width = 210
             actions.Controls.Add(button)
@@ -1995,6 +2009,8 @@ Partial Public Class MainForm
             New ToolStripSeparator(),
             _actionDelete
         })
+        AddMusicPlayerAction(cmsGameLV)
+        AddMusicPlayerAction(_gameActionsMenu)
 
         _gameActionBar = New FlowLayoutPanel With {
             .AutoScroll = False,

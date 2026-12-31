@@ -8,6 +8,48 @@ Imports KeitaiWorldLauncher.My.Models
 
 Partial Public Class MainForm
     Private _appDeletionInProgress As Boolean
+    Private _musicPlayer As MusicPlayerForm
+
+    Private Function ShowMusicPlayer() As MusicPlayerForm
+        If _musicPlayer Is Nothing OrElse _musicPlayer.IsDisposed Then
+            _musicPlayer = New MusicPlayerForm(Java24PlusBinFolderPath, ToolsFolder)
+            _musicPlayer.Show(Me)
+        Else
+            If _musicPlayer.WindowState = FormWindowState.Minimized Then _musicPlayer.WindowState = FormWindowState.Normal
+            _musicPlayer.Activate()
+        End If
+        Return _musicPlayer
+    End Function
+
+    Private Function SelectedMusicPaths() As GamePaths
+        If ListViewGames.SelectedItems.Count <> 1 OrElse _appDeletionInProgress Then Return Nothing
+        Dim game = TryCast(ListViewGames.SelectedItems(0).Tag, Game)
+        If game Is Nothing OrElse IsGameDownloadBusy(game) Then Return Nothing
+        Select Case If(game.Emulator, "").ToLowerInvariant()
+            Case "doja", "star"
+                If _variantListGame IsNot game Then LoadGameVariants()
+                Dim selectedVariant = If(ListViewGamesVariants.SelectedItems.Count > 0, ListViewGamesVariants.SelectedItems(0).Text, "")
+                Dim paths = pathResolver.Resolve(game, selectedVariant, DownloadsFolder)
+                If File.Exists(paths.JAR) AndAlso File.Exists(paths.JAM) Then Return paths
+        End Select
+        Return Nothing
+    End Function
+
+    Private Sub AddMusicPlayerAction(menu As ContextMenuStrip)
+        Dim action As New ToolStripMenuItem("Open in Music Player")
+        menu.Items.Insert(1, action)
+        AddHandler menu.Opening, Sub() action.Visible = SelectedMusicPaths() IsNot Nothing
+        AddHandler action.Click, AddressOf OpenAppMusic
+    End Sub
+
+    Private Async Sub OpenAppMusic(sender As Object, e As EventArgs)
+        Dim paths = SelectedMusicPaths()
+        If paths Is Nothing Then Return
+        Dim title = ListViewGames.SelectedItems(0).Text
+        If paths.ResolvedVariant <> "" Then title &= $" ({paths.ResolvedVariant})"
+        Dim files = If(File.Exists(paths.SP), {paths.JAR, paths.SP}, {paths.JAR})
+        Await ShowMusicPlayer().OpenFilesAsync(files, title)
+    End Sub
 
     Private Function GetSelectedGames() As List(Of Game)
         Return ListViewGames.SelectedItems.Cast(Of ListViewItem)().
